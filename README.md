@@ -162,3 +162,4 @@ Stemma started as a student project in the TECH 5900 Product Studio course (fall
 ## License
 
 [MIT](LICENSE). Stemma comes with no warranty, and it is not medical advice.
+
