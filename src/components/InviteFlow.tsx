@@ -108,6 +108,10 @@ function InviteSession({ payload }: { payload: InvitePayload }) {
   const [adult, setAdult] = useState(init.step !== "welcome");
   const [confirmShare, setConfirmShare] = useState(false);
   const [sameBrowser, setSameBrowser] = useState(init.sameBrowser);
+  const [sending, setSending] = useState(false);
+  /** A family's own invite (it carries their reply key): answers are encrypted, and the demo portal sandbox is hidden. */
+  const sealedReply = typeof payload.pk === "string" && payload.pk.length > 0;
+  const [sendError, setSendError] = useState(false);
   /** Set by a "Change" on the check-answers screen: the edited step returns straight to review. */
   const [changing, setChanging] = useState<string | null>(null);
 
@@ -185,15 +189,27 @@ function InviteSession({ payload }: { payload: InvitePayload }) {
     }
   };
 
-  const send = () => {
+  const send = async () => {
     const at = now();
     const reply: ReplyPayload = { v: 1, t: payload.t, p: payload.p, b: me, at, reports: drafts.map((d) => ({ ...d, reportedAt: at })) };
-    // Only when this is the patient's own browser (the demo) do the answers go straight into their tree.
+    setSending(true);
+    setSendError(false);
+    let link: string;
+    try {
+      // With the patient's key in the invite, the answers are encrypted to it: only their browser can read the link.
+      link = await replyUrl(window.location.origin, reply, typeof payload.pk === "string" ? payload.pk : undefined);
+    } catch {
+      setSending(false);
+      setSendError(true); // never fall back to an unencrypted link
+      return;
+    }
+    // Only when this is the patient's own browser (the demo, or an unlocked tree) do the answers go straight into their tree.
     const same = !!payload.d && payload.d === deviceId() && hasSavedTree() && getTree().id === payload.t;
     if (same) seedArrivalBaseline(getTree()); // "Open Alex's tree" in this tab then plays the arrival (DESIGN §11.3)
     const imported = same ? actions.importReply(reply) : null;
     setSameBrowser(!!imported && !imported.error);
-    setReplyLink(replyUrl(window.location.origin, reply));
+    setReplyLink(link);
+    setSending(false);
     go("sent");
   };
 
@@ -234,7 +250,16 @@ function InviteSession({ payload }: { payload: InvitePayload }) {
     );
   } else if (step === "self") {
     screen = (
-      <StepLayout title="About you" lead={<>Share one fact from your patient portal, or answer a few questions yourself. Skip anything you don&rsquo;t know.</>}>
+      <StepLayout
+        title="About you"
+        lead={
+          sealedReply ? (
+            <>Answer a few questions about yourself. Skip anything you don&rsquo;t know.</>
+          ) : (
+            <>Share one fact from your patient portal, or answer a few questions yourself. Skip anything you don&rsquo;t know.</>
+          )
+        }
+      >
         {selfDrafts.length ? (
           <div className="flex flex-col gap-3 rounded-lg border border-brand/30 bg-evergreen-50/60 p-4">
             <p className="text-small text-fg-2">
@@ -246,19 +271,21 @@ function InviteSession({ payload }: { payload: InvitePayload }) {
             </Button>
           </div>
         ) : null}
-        <PortalOptionCard
-          asker={asker}
-          connecting={connecting}
-          error={connectError}
-          onConnect={connect}
-          onSimulate={() => {
-            setPortal(simulatedRecord());
-            go("portal");
-          }}
-        />
-        <section aria-labelledby="answer-yourself" className="flex flex-col gap-4 border-t border-line pt-6">
-          <h2 id="answer-yourself" className="text-title font-strong text-fg">
-            Or answer yourself
+        {sealedReply ? null : (
+          <PortalOptionCard
+            asker={asker}
+            connecting={connecting}
+            error={connectError}
+            onConnect={connect}
+            onSimulate={() => {
+              setPortal(simulatedRecord());
+              go("portal");
+            }}
+          />
+        )}
+        <section aria-labelledby="answer-yourself" className={sealedReply ? "flex flex-col gap-4" : "flex flex-col gap-4 border-t border-line pt-6"}>
+          <h2 id="answer-yourself" className={sealedReply ? "sr-only" : "text-title font-strong text-fg"}>
+            {sealedReply ? "Your answers" : "Or answer yourself"}
           </h2>
           <AnswerForm variant="page" stickyActions subject="you" self allowDecline submitLabel="Next" pack={pack} onSubmit={addSelf} />
         </section>
@@ -331,9 +358,14 @@ function InviteSession({ payload }: { payload: InvitePayload }) {
         title={<>Here&rsquo;s what {asker} will see</>}
         actions={
           <>
-            <Button variant="brand" size="lg" fullWidth onClick={send} disabled={!canSend} aria-describedby={canSend ? undefined : "send-hint"}>
+            <Button variant="brand" size="lg" fullWidth onClick={() => void send()} loading={sending} disabled={!canSend || sending} aria-describedby={canSend ? undefined : "send-hint"}>
               Send to {asker}
             </Button>
+            {sendError ? (
+              <p role="alert" className="text-small font-medium text-danger">
+                This invite link is damaged, so your answers couldn&rsquo;t be locked for {asker}. Ask {asker} to send the invite again.
+              </p>
+            ) : null}
             {canSend ? null : (
               <ActionHint id="send-hint">{drafts.length ? `Tick “Share these answers with ${asker}.” to send.` : "Nothing to send yet."}</ActionHint>
             )}
@@ -390,7 +422,7 @@ function InviteSession({ payload }: { payload: InvitePayload }) {
   }
 
   return (
-    <Frame asker={asker} progress={progress ? <ProgressHeader index={progress[0]} label={progress[1]} onBack={back} /> : null}>
+    <Frame asker={asker} encrypted={sealedReply} progress={progress ? <ProgressHeader index={progress[0]} label={progress[1]} onBack={back} /> : null}>
       <StepTransition step={step}>{screen}</StepTransition>
     </Frame>
   );

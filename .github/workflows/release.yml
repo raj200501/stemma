@@ -1,0 +1,30 @@
+# When a release is published, build the static site and attach it as stemma-static.zip.
+name: Release assets
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run export
+      - run: cd out && zip -qr ../stemma-static.zip .
+      - run: gh release upload "${{ github.event.release.tag_name }}" stemma-static.zip --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}

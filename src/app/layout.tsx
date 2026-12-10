@@ -8,6 +8,7 @@ import { PresentModeHotkey } from "@/components/ui/PresentMode";
 import { SkipLink } from "@/components/ui/SkipLink";
 import { Toaster } from "@/components/ui/Toast";
 import { SITE } from "@/content/site";
+import { contentSecurityPolicy } from "@/lib/csp";
 
 // Sans: the same metric overrides next/font generates for Arial, declared in globals.css ("Geist Fallback") so they also
 // apply to Arial's metric twins (Liberation Sans, Arimo) on Linux, where local(Arial) doesn't resolve.
@@ -35,7 +36,7 @@ const display = Newsreader({
 });
 
 const DESCRIPTION =
-  "Stemma, the family health tree, turns “it runs in the family” into who, what, and at what age, before any doctor’s visit. A Team 709 student prototype with a made-up demo family.";
+  "Stemma, the family health tree, turns “it runs in the family” into who, what, and at what age, before any doctor’s visit. Open source, and encrypted in your browser.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -58,6 +59,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable} ${display.variable}`} suppressHydrationWarning>
       <head>
+        {/* A static export can't send headers, so it carries the policy here too (frame-ancestors needs the header). */}
+        {process.env.STEMMA_OUTPUT === "export" ? <meta httpEquiv="Content-Security-Policy" content={contentSecurityPolicy({ meta: true })} /> : null}
         <InlineScript html={BOOT} />
       </head>
       <body>

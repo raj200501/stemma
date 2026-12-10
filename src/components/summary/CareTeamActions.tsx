@@ -10,7 +10,7 @@ import { CHART_COLUMNS, chartText } from "./chartText";
 import { copyText, downloadFhir } from "./files";
 
 export const CLINICIAN_REVIEW_LABEL = "Mark reviewed by clinician (demo, this browser only)";
-export const LINK_EXPIRY = "Prototype links don’t expire. Pilot links will expire and can be revoked.";
+export const LINK_EXPIRY = "Links don’t expire yet and can’t be revoked. A family’s own summary link opens only with its access code.";
 
 export interface CareTeamActionsProps {
   /** The care-team copy (already shareableTree'd: from the link, or the practice demo). */

@@ -14,6 +14,8 @@ export interface CheckInSheetProps {
   tree: FamilyTree;
   link: string | null;
   qr: string | null;
+  /** Shown big under the QR when the link is locked: the front desk types it in. */
+  accessCode?: string | null;
   copied: boolean;
   onCopy: () => void;
 }
@@ -23,7 +25,7 @@ export interface CheckInSheetProps {
  * who and when, a QR as large as the screen allows (min(88vw, 72svh, 560px)), and a Copy link fallback.
  * Esc closes and focus returns to the trigger (Sheet). Reduced motion: no scale.
  */
-export function CheckInSheet({ open, onClose, tree, link, qr, copied, onCopy }: CheckInSheetProps) {
+export function CheckInSheet({ open, onClose, tree, link, qr, accessCode, copied, onCopy }: CheckInSheetProps) {
   const titleId = useId();
   const visit = tree.visit;
   const date = fmtDay(visit?.date);
@@ -77,6 +79,14 @@ export function CheckInSheet({ open, onClose, tree, link, qr, copied, onCopy }: 
               Ask the front desk to scan
             </p>
             <p className="mt-1 text-center text-caption text-ink-3">Opens the care-team version. Read-only; nothing is stored on a server.</p>
+            {accessCode ? (
+              <div className="mt-4 flex flex-col items-center gap-1">
+                <p className="text-caption text-ink-3">Then type this access code</p>
+                <p className="font-mono text-[1.75rem] font-medium tracking-[0.14em] text-ink" aria-label={`Access code ${accessCode.split("").join(" ")}`}>
+                  {accessCode}
+                </p>
+              </div>
+            ) : null}
             {link ? (
               <Button variant="secondary" size="md" iconLeft={copied ? <Check /> : <Copy />} onClick={onCopy} className="mt-4">
                 {copied ? "Link copied" : "Copy link"}

@@ -13,16 +13,14 @@ export const RELATIVE_PHONE = { viewport: { width: 400, height: 860 }, isMobile:
 
 /**
  * Every route the app serves (csp.spec, the honesty scan and the overflow checks walk this list).
- * /for-practices, /privacy and /pilot are P1 placeholders until P4 replaces them; /practice is P1's placeholder for P7.
+ * (/for-practices and /pilot were removed in 1.0: Stemma is self-hosted software, not a startup with a pilot.)
  */
 export const ROUTES = [
   "/",
   "/how-it-works",
   "/research",
   "/research/interviews",
-  "/for-practices",
   "/privacy",
-  "/pilot",
   "/tree",
   "/summary",
   "/view",
@@ -53,6 +51,8 @@ export interface CspViolation {
 }
 
 type Fixtures = {
+  /** Start in the made-up demo family (default true). Opt out for the welcome/vault flows: test.use({ demoMode: false }). */
+  demoMode: boolean;
   /** Set localStorage['fht:tour:v1']="done" before every page loads (default true). Opt out: test.use({ skipTour: false }). */
   skipTour: boolean;
   /** Fail the test on any uncaught page error or same-origin HTTP ≥ 400 response (default true). */
@@ -75,7 +75,7 @@ const IGNORED_ERRORS = [/ResizeObserver loop/];
 export async function instrumentContext(
   context: BrowserContext,
   baseURL: string | undefined,
-  opts: { skipTour?: boolean; allowHttpErrors?: RegExp[] } = {},
+  opts: { skipTour?: boolean; allowHttpErrors?: RegExp[]; demoMode?: boolean } = {},
 ) {
   const origin = new URL(baseURL ?? "http://localhost").origin;
   const csp: CspViolation[] = [];
@@ -96,6 +96,17 @@ export async function instrumentContext(
         localStorage.setItem("fht:tour:v1", "done");
       } catch {
         // storage blocked: the tour may show
+      }
+    });
+  }
+  if (opts.demoMode ?? true) {
+    // Most specs exercise the made-up demo family. Since 1.0 a fresh browser opens on the welcome screen (a family's own
+    // tree is encrypted), so start them in the demo, as the site's "Try the demo" links do.
+    await context.addInitScript(() => {
+      try {
+        if (!localStorage.getItem("fht:vault:v1")) localStorage.setItem("fht:mode", "demo");
+      } catch {
+        // storage blocked
       }
     });
   }
@@ -122,11 +133,12 @@ type Internal = { /** Internal: collected CSP violations and page errors, assert
 
 export const test = base.extend<Fixtures & Internal>({
   skipTour: [true, { option: true }],
+  demoMode: [true, { option: true }],
   failOnPageError: [true, { option: true }],
   allowHttpErrors: [[], { option: true }],
   contractReport: [
-    async ({ context, baseURL, skipTour, failOnPageError, allowHttpErrors }, provide) => {
-      const report = await instrumentContext(context, baseURL, { skipTour, allowHttpErrors });
+    async ({ context, baseURL, skipTour, demoMode, failOnPageError, allowHttpErrors }, provide) => {
+      const report = await instrumentContext(context, baseURL, { skipTour, allowHttpErrors, demoMode });
       await provide(report);
       expect(report.csp, `CSP violations:\n${report.csp.map((v) => `${v.violatedDirective} <- ${v.blockedURI} (${v.page})`).join("\n")}`).toEqual([]);
       if (failOnPageError) expect(report.errors, `Uncaught page errors / HTTP errors:\n${report.errors.join("\n")}`).toEqual([]);

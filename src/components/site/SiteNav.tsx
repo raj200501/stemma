@@ -15,11 +15,11 @@ import { HonestyPill } from "./HonestyPill";
 
 const LINKS = [
   { href: "/how-it-works", label: "How it works" },
-  { href: "/for-practices", label: "For practices" },
   { href: "/privacy", label: "Privacy" },
   { href: "/research", label: "Research" },
+  { href: SITE.repo, label: "GitHub" },
 ] as const;
-const MENU_LINKS = [...LINKS, { href: "/pilot", label: "Pilot" }] as const;
+const MENU_LINKS = LINKS;
 
 const subscribeScroll = (cb: () => void) => {
   window.addEventListener("scroll", cb, { passive: true });

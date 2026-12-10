@@ -38,7 +38,10 @@ export function Popover({ trigger, children, align = "start", label, className }
     let left = align === "start" ? r.left : align === "end" ? r.right - w : r.left + r.width / 2 - w / 2;
     left = Math.max(MARGIN, Math.min(left, window.innerWidth - w - MARGIN));
     let top = r.bottom + GAP;
-    if (top + h > window.innerHeight - MARGIN && r.top - GAP - h > MARGIN) top = r.top - GAP - h;
+    if (top + h > window.innerHeight - MARGIN) {
+      // Flip above if it fits there; otherwise keep it on screen (it's capped at the viewport height and scrolls inside).
+      top = r.top - GAP - h > MARGIN ? r.top - GAP - h : Math.max(MARGIN, window.innerHeight - MARGIN - h);
+    }
     p.style.left = `${Math.round(left)}px`;
     p.style.top = `${Math.round(top)}px`;
   }, [align]);
@@ -98,7 +101,7 @@ export function Popover({ trigger, children, align = "start", label, className }
         }}
         onToggle={onToggle}
         className={cn(
-          "fixed inset-auto m-0 min-w-56 max-w-[min(360px,calc(100vw-16px))] rounded-md border border-line bg-raised p-1.5 text-fg shadow-lg",
+          "fixed inset-auto m-0 max-h-[calc(100dvh-16px)] min-w-56 max-w-[min(360px,calc(100vw-16px))] overflow-y-auto rounded-md border border-line bg-raised p-1.5 text-fg shadow-lg",
           "opacity-100 transition-[opacity,translate] duration-(--dur-hover) ease-out-quart starting:-translate-y-1 starting:opacity-0",
           className,
         )}

@@ -8,7 +8,7 @@ import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { FLOW, MECHANISMS, PROTOTYPE_VS_PILOT } from "@/content/site";
 
-/** §8.8 The night band: where every fact travels (lumen beams, two cycles then still), how, and what a pilot adds first. */
+/** §8.8 The night band: where every fact travels (lumen beams, two cycles then still), how it stays private, and your part. */
 export function PrivacyBand() {
   return (
     <Section id="privacy" theme="night" grain aria-labelledby="privacy-title" className="relative overflow-hidden">
@@ -22,7 +22,7 @@ export function PrivacyBand() {
           id="privacy-title"
           eyebrow="Privacy by design"
           title="A paper trail, not a data trail."
-          lead="Every fact carries where it came from. In this prototype, nothing else leaves your browser."
+          lead="Every fact carries where it came from. Your tree is encrypted with your passphrase, and nothing else leaves your browser."
         />
 
         <Reveal className="mt-14 rounded-xl border border-line bg-white/[.02] p-5 shadow-raise-night sm:p-8 lg:mt-16 lg:p-10 [&_figure>div:first-child]:-my-[8%]">
@@ -53,7 +53,7 @@ export function PrivacyBand() {
 
         <Reveal className="mt-16 grid gap-10 border-t border-line pt-12 md:grid-cols-2 md:gap-12">
           <div>
-            <h3 className="font-mono text-eyebrow text-fg-3 uppercase">Prototype today</h3>
+            <h3 className="font-mono text-eyebrow text-fg-3 uppercase">What Stemma does</h3>
             <ul className="mt-5 flex flex-col gap-3">
               {PROTOTYPE_VS_PILOT.today.map((t) => (
                 <li key={t} className="flex items-start gap-3 text-body text-fg">
@@ -64,7 +64,7 @@ export function PrivacyBand() {
             </ul>
           </div>
           <div>
-            <h3 className="font-mono text-eyebrow text-fg-3 uppercase">Before any real patient data</h3>
+            <h3 className="font-mono text-eyebrow text-fg-3 uppercase">What you do</h3>
             <ul className="mt-5 flex flex-col gap-3">
               {PROTOTYPE_VS_PILOT.pilot.map((t) => (
                 <li key={t} className="flex items-start gap-3 text-body text-fg-2">

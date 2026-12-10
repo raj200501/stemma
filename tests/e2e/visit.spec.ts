@@ -66,8 +66,24 @@ async function openPill(page: Page, current: RegExp) {
   return form;
 }
 
-async function answerFor(page: Page, id: string) {
+// A family's own tree is encrypted (1.0): a full page load locks it, so own-tree tests unlock after each one.
+const PASS = "maple river lantern seven";
+
+async function unlock(page: Page) {
+  await page.getByLabel("Passphrase", { exact: true }).fill(PASS);
+  await page.getByRole("button", { name: "Unlock", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Lock your tree" })).toBeVisible({ timeout: 15_000 });
+}
+
+/** The setup screen, up to the visit type (the first thing it checks). */
+async function openSetup(page: Page) {
+  await gotoApp(page, "/tree");
+  await page.getByRole("button", { name: "Create my tree" }).click();
+}
+
+async function answerFor(page: Page, id: string, { locked = false } = {}) {
   await gotoApp(page, `/tree?person=${id}&mode=answer`);
+  if (locked) await unlock(page);
   const form = page.locator("form").filter({ has: page.getByRole("button", { name: "Add to tree" }) });
   await expect(form).toBeVisible();
   return form;
@@ -79,23 +95,25 @@ for (const [label, device] of [
 ] as const) {
   test.describe(`primary care, end to end (${label})`, () => {
     if (device) test.use(device);
+    test.use({ demoMode: false });
 
     test("start a primary-care tree, answer with the general questions, see None on the list", async ({ page }) => {
-      await gotoApp(page, "/tree");
-      if (device) await page.getByRole("button", { name: /Checklist & activity/ }).click();
-      await page.getByRole("button", { name: "Start my own tree" }).click();
+      await openSetup(page);
       await page.getByRole("textbox", { name: "Your first name" }).fill("Sam");
-      const start = page.locator("form").filter({ has: page.getByRole("button", { name: "Start", exact: true }) });
+      const start = page.locator("form").filter({ has: page.getByRole("button", { name: "Create my encrypted tree" }) });
       await expect(start.locator("legend", { hasText: "Visit type" })).toBeVisible();
-      await page.getByRole("button", { name: "Start", exact: true }).click();
+      await page.getByRole("button", { name: "Create my encrypted tree" }).click();
       await expect(page.getByRole("alert").filter({ hasText: PICK_TYPE })).toBeVisible();
       await expect(page.getByRole("radio", { name: "Cardiology" })).toBeFocused();
       await page.getByRole("radio", { name: "Primary care or wellness visit" }).check();
-      await page.getByRole("button", { name: "Start", exact: true }).click();
-      await expect(page.getByRole("button", { name: /^Primary care/ }).first()).toBeVisible();
+      await page.getByLabel("Passphrase", { exact: true }).fill(PASS);
+      await page.getByLabel("Type it again").fill(PASS);
+      await page.getByRole("checkbox", { name: /written my passphrase down/ }).check();
+      await page.getByRole("button", { name: "Create my encrypted tree" }).click();
+      await expect(page.getByRole("button", { name: /^Primary care/ }).first()).toBeVisible({ timeout: 15_000 });
 
       // the general questions
-      let form = await answerFor(page, "mom");
+      let form = await answerFor(page, "mom", { locked: true });
       await expect(form.getByRole("radiogroup", { name: "Other answers" }).getByRole("radio", { name: "None of these" })).toBeVisible();
       await expect(form.getByRole("radiogroup", { name: "Other answers" }).getByRole("radio", { name: "I don’t know" })).toBeVisible();
       for (const g of ["Heart & circulation", "Diabetes", "Cancer"]) await expect(form.getByRole("group", { name: g, exact: true })).toBeVisible();
@@ -108,17 +126,18 @@ for (const [label, device] of [
       await expect(page.getByText("Breast cancer · age 45").first()).toBeVisible();
 
       // "What kind?" on Another cancer
-      form = await answerFor(page, "dad");
+      form = await answerFor(page, "dad", { locked: true });
       await form.getByRole("checkbox", { name: /^Another cancer/ }).check();
       await form.getByRole("textbox", { name: "What kind? (optional)" }).fill("prostate");
       await form.getByRole("button", { name: "Add to tree" }).click();
       await expect(page.getByText("Other cancer: prostate").first()).toBeVisible();
 
       // None of these, read back in the general pack's words, whole on the node
-      form = await answerFor(page, "pgf");
+      form = await answerFor(page, "pgf", { locked: true });
       await form.getByRole("radio", { name: "None of these" }).check();
       await form.getByRole("button", { name: "Add to tree" }).click();
       await gotoApp(page, "/tree");
+      await unlock(page);
       const node = page.locator('[data-person-id="pgf"]').first();
       await expect(node).toHaveAttribute("aria-label", /None on the list/);
       if (!device) {
@@ -426,14 +445,6 @@ test.describe("visit type: keyboard, accessibility and narrow screens", () => {
       await expectNoSeriousA11y(page);
     });
   }
-
-  test("the start form's error is announced and passes axe", async ({ page }) => {
-    await gotoApp(page, "/tree");
-    await page.getByRole("button", { name: "Start my own tree" }).click();
-    await page.getByRole("button", { name: "Start", exact: true }).click();
-    await expect(page.getByRole("alert").filter({ hasText: PICK_TYPE })).toBeVisible();
-    await expectNoSeriousA11y(page);
-  });
 });
 
 /** demoTree() after Grandpa Luis answers (print.spec.ts), as a primary-care visit. */
@@ -473,4 +484,15 @@ test("a primary-care visit's patient and care-team copies each print on one Lett
   await gotoApp(page, "/practice?patient=self");
   await expect(doc(page)).toContainText("No guideline criteria are applied for this visit type yet.");
   expect(pdfPageCount(await page.pdf({ format: "Letter", printBackground: true })), "/practice?patient=self").toBe(1);
+});
+
+test.describe("visit type on the setup screen", () => {
+  test.use({ demoMode: false });
+
+  test("the start form's error is announced and passes axe", async ({ page }) => {
+    await openSetup(page);
+    await page.getByRole("button", { name: "Create my encrypted tree" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: PICK_TYPE })).toBeVisible();
+    await expectNoSeriousA11y(page);
+  });
 });

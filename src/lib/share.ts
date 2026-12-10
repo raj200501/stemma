@@ -1,6 +1,8 @@
 // Invite and reply links carry their data in the URL fragment (#...), which browsers
 // never send to a server. The relative's answers travel back the same way.
 
+import { deflateJson, inflateJson } from "./compress";
+import { SEALED_PREFIX, sealTo } from "./crypto";
 import { packFor } from "./packs";
 import type { PackId } from "./packs/types";
 import type { FamilyTree, Person, Relation, Report } from "./types";
@@ -23,6 +25,9 @@ export interface InvitePayload {
   d?: string;
   /** Question set the relative sees. Missing = cardiology (every link made before visit types, every cardiology link). */
   k?: PackId;
+  /** The patient's public reply key (base64url P-256). With it, the relative's answers are encrypted so only the
+   *  patient's own browser can read them. Missing on demo invites and links made before 1.0. */
+  pk?: string;
 }
 
 export interface ReplyPayload {
@@ -123,7 +128,7 @@ export function askAbout(tree: FamilyTree, invitee: Person): { id: string; l: st
 /** "cardiology visit", "primary care visit", "GI visit": capitalized words lowercased, acronyms kept. */
 export const visitPhrase = (specialty: string) => `${specialty.replace(/\b([A-Z])([a-z]+)/g, (w) => w.toLowerCase())} visit`;
 
-export function buildInvite(tree: FamilyTree, person: Person, device?: string | null): InvitePayload {
+export function buildInvite(tree: FamilyTree, person: Person, device?: string | null, publicKey?: string | null): InvitePayload {
   const pack = packFor(tree);
   return {
     v: 1,
@@ -137,6 +142,7 @@ export function buildInvite(tree: FamilyTree, person: Person, device?: string | 
     ...(pack.id !== "cardiology" ? { k: pack.id } : {}),
     a: askAbout(tree, person),
     d: device ?? undefined,
+    ...(publicKey ? { pk: publicKey } : {}),
   };
 }
 
@@ -144,6 +150,16 @@ export function inviteUrl(origin: string, payload: InvitePayload) {
   return `${origin}/invite#${encodePayload(payload)}`;
 }
 
-export function replyUrl(origin: string, payload: ReplyPayload) {
-  return `${origin}/reply#${encodePayload(payload)}`;
+/** The reply link. With the patient's public key (`pk` in the invite) the answers are sealed to it ("e1.…"),
+ *  so the link is unreadable to anyone but the patient's own browser; without one it is plain (the demo). */
+export async function replyUrl(origin: string, payload: ReplyPayload, publicKey?: string) {
+  if (!publicKey) return `${origin}/reply#${encodePayload(payload)}`;
+  return `${origin}/reply#${await sealTo(publicKey, await deflateJson(payload))}`;
+}
+
+/** A reply from the link: sealed ("e1.…", needs the open vault) or plain. Null if it isn't a reply. */
+export async function readReply(hash: string, open: (sealed: string) => Promise<Uint8Array>): Promise<ReplyPayload | null> {
+  const clean = hash.replace(/^#/, "");
+  const r = clean.startsWith(SEALED_PREFIX) ? await inflateJson<ReplyPayload>(await open(clean)) : decodePayload<ReplyPayload>(clean);
+  return r && r.v === 1 && typeof r.t === "string" && typeof r.p === "string" && Array.isArray(r.reports) ? r : null;
 }

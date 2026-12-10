@@ -9,15 +9,16 @@ const COLUMNS = [
     links: [
       { href: "/how-it-works", label: "How it works" },
       { href: SITE.demoHref, label: "Try the demo" },
-      { href: "/summary", label: "Pre-visit summary" },
+      { href: SITE.startHref, label: "Start your tree" },
+      { href: "/practice", label: "Care-team view" },
     ],
   },
   {
-    title: "For practices",
+    title: "Open source",
     links: [
-      { href: "/for-practices", label: "For practices" },
-      { href: "/pilot", label: "Pilot" },
-      { href: "/practice", label: "Care-team view" },
+      { href: SITE.repo, label: "Source code (GitHub)" },
+      { href: `${SITE.repo}#run-it-yourself`, label: "Run it yourself" },
+      { href: `${SITE.repo}/blob/HEAD/SECURITY.md`, label: "Security model" },
     ],
   },
   {

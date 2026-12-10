@@ -4,14 +4,14 @@ import { HONESTY } from "@/content/site";
 import { cn } from "../ui/cn";
 
 export interface HonestyPillProps {
-  /** sm: the nav chip ("Synthetic demo", phones "Demo"). md: the hero pill. */
+  /** sm: the nav chip ("Open source"). md: the hero pill. */
   size?: "sm" | "md";
   href?: string;
   children?: ReactNode;
   className?: string;
 }
 
-/** Hairline pill with a 6 px brand dot. The synthetic-demo notice, designed as brand. */
+/** Hairline pill with a 6 px brand dot: what Stemma is (open source, encrypted in your browser), designed as brand. */
 export function HonestyPill({ size = "md", href = "/privacy#prototype", children, className }: HonestyPillProps) {
   const dot = <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-brand" />;
   if (size === "sm") {
@@ -20,7 +20,7 @@ export function HonestyPill({ size = "md", href = "/privacy#prototype", children
         href={href}
         aria-label={HONESTY.navChipLabel}
         className={cn(
-          "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-line-strong px-2.5 text-caption font-medium whitespace-nowrap text-fg-2 transition-colors hover:bg-sunken hover:text-fg",
+          "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-line-strong px-2.5 text-caption font-medium whitespace-nowrap text-fg transition-colors hover:bg-sunken",
           className,
         )}
       >

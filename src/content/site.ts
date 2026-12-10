@@ -2,45 +2,31 @@
 export const SITE = {
   name: "Stemma",
   descriptor: "the family health tree",
-  url: "https://stemmahealth.vercel.app",
-  demoHref: "/tree",
-  // The founders set NEXT_PUBLIC_PILOT_EMAIL in Vercel. If it's empty, pilot CTAs link to /pilot#contact.
-  pilotEmail: process.env.NEXT_PUBLIC_PILOT_EMAIL ?? "",
+  /** Where this copy is hosted (for link previews). Set NEXT_PUBLIC_SITE_URL when you deploy. */
+  url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  demoHref: "/tree?demo=1",
+  startHref: "/tree?start=1",
+  repo: "https://github.com/raj200501/crit",
 } as const;
 
 /** The one Asclepius line (BRAND.md). It appears once on the site, in the footer brand block, and nowhere louder. */
 export const BRAND_LINE =
   "Named for the stemma, the ancient family-tree diagram. The mark is the Rod of Asclepius, the Greek god of medicine: in ancient Greece, medicine was a family business.";
 
-export function pilotHref(): string {
-  if (!SITE.pilotEmail) return "/pilot#contact";
-  const subject = encodeURIComponent("Stemma pilot");
-  const body = encodeURIComponent("Practice name:\nEHR you use:\nNumber of cardiologists:\nBest time to talk:\n");
-  return `mailto:${SITE.pilotEmail}?subject=${subject}&body=${body}`; // a plain link, not a form, so CSP form-action doesn't apply
-}
-
-/**
- * The primary B2B call to action. With a contact address it asks for the conversation (mailto). Without one
- * (NEXT_PUBLIC_PILOT_EMAIL unset at build time) a "Request" button would lead nowhere, so it says what it really is:
- * the pilot brief. `contact` is false then, and pages already on /pilot hide it.
- */
-export function pilotCta(): { href: string; label: string; contact: boolean } {
-  return SITE.pilotEmail
-    ? { href: pilotHref(), label: "Request a pilot conversation", contact: true }
-    : { href: "/pilot", label: "See the pilot brief", contact: false };
-}
-
 export const HONESTY = {
-  navChip: "Synthetic demo",
-  navChipShort: "Demo",
-  navChipLabel: "Synthetic demo: made-up family, no real health data",
-  heroPill: "Student prototype · synthetic demo family · no real health data",
-  heroPillShort: "Student prototype · made-up demo family", // < 640 px, so the pill stays one line
-  windowBadge: "Synthetic demo family",
-  ribbon: "Prototype with a made-up demo family. Please don't enter real health information.",
+  navChip: "Open source",
+  navChipShort: "Open source",
+  navChipLabel: "Open source and local-first: your tree stays in your browser, encrypted",
+  heroPill: "Open source · local-first · encrypted in your browser",
+  heroPillShort: "Open source · encrypted in your browser", // < 640 px, so the pill stays one line
+  windowBadge: "Made-up demo family",
+  ribbon: "Made-up demo family. Start your own tree to keep real information encrypted.",
+  ribbonPersonal: "Your tree is encrypted in this browser. Lock it when you step away. Not medical advice.",
+  ribbonShared: "A family history the patient chose to share. Read-only, decrypted only in this browser. Not a diagnosis.",
+  ribbonRelative: "Your answers are encrypted so only the person who asked can read them.",
   docChip: "Synthetic demo data",
-  footer: "Not a medical device. Doesn't diagnose or score risk. Synthetic demo data only; please don't enter real health information.",
-  team: "Team 709 (Raj Kashikar, Viha Srinivas, Unser Jaffry) · Product Studio · New York City",
+  footer: "Not a medical device. Stemma doesn’t diagnose or score risk. Your tree stays in your browser, encrypted with your passphrase.",
+  team: "Made by Raj Kashikar, Viha Srinivas and Unser Jaffry · Open source under the MIT License",
 } as const;
 
 // research.md l.13, l.200, l.239–243, l.344
@@ -62,31 +48,6 @@ export const PROOF_POINTS = [
   { text: "A three-generation pedigree takes 15–30 minutes by hand.", cite: 83 },
   { text: "With a guided tool, 99.8% of pedigrees met quality criteria, against under 4% of charts.", cite: 84 },
 ] as const;
-
-// research.md l.19, l.343–344, l.389–399. Prices and pilot length follow docs/pitch/value-creation-analysis.md
-// (Revenue Streams; "Choices made"): a $1,000 12-week pilot credited to year one, then $500 per cardiologist per year;
-// $99 per cardiologist per month is tested on the same card (a hypothesis).
-export const PILOT = {
-  stamp: "Proposed pilot",
-  headline: "Now recruiting 1–3 independent NYC cardiology practices",
-  terms: ["12 weeks", "$1,000 flat, credited to year one"],
-  never: "Never priced per referral, new patient or booking.",
-  free: "Free for patients and relatives. No ads. No data sales.",
-  after: "After the pilot: $500 per cardiologist per year. We also test a second price with practices, $99 per cardiologist per month.",
-  metrics: [
-    "Share of invited new patients who complete before the visit (target ≥ 40%)",
-    "Share with at least one relative's contribution (target ≥ 25%)",
-    "Staff minutes per new patient on family history, before vs during the pilot (target: 5–10 minutes saved)",
-    "Share of summaries opened before the visit, and clinician usefulness (target ≥ 4 out of 5)",
-    "Share of patients with a guideline criterion matched, and share leading to an action",
-    "Accuracy on 20 audited charts, including mother's-side and father's-side errors",
-    "Whether the practice signs an annual contract",
-  ],
-  goNoGo: "We continue only if at least 1 of 3 practices converts to paid and at least 40% of invited patients complete before the visit.",
-  beforeRealData: "Real patient data requires BAA-covered hosting, a BAA with your practice and an audit log first. The demo you see uses synthetic data.",
-  roiAssumptions: { minutesSaved: 10, staffCostPerHour: 30 }, // labeled "assumption" wherever shown (research l.344)
-  roiCaveat: "Saved minutes become money only if they free up capacity.",
-} as const;
 
 export const FLOW = {
   viewBox: "0 0 160 90",
@@ -110,20 +71,25 @@ export const FLOW = {
 } as const;
 
 export const MECHANISMS = [
-  { icon: "ShieldCheck", title: "Nothing stored on a server.", body: "Your tree lives in this browser. The prototype has no account and no database." },
+  { icon: "ShieldCheck", title: "Nothing stored on a server.", body: "Your tree lives in this browser, encrypted with your passphrase. There's no account and no database." },
   { icon: "Link2", title: "Links carry their own data.", body: "Everything after the # in an invite or summary link stays in the browser and is never sent to a server. Pages send no referrer." },
-  { icon: "Lock", title: "A strict content security policy.", body: "Scripts load only from this site. The browser may connect only to this site and two public FHIR sandboxes (SMART Health IT, plus Epic’s as a backup)." },
+  { icon: "Lock", title: "A strict content security policy.", body: "Scripts load only from this site. The browser may connect only to this site and the two public FHIR sandboxes the demo uses." },
   { icon: "EyeOff", title: "No analytics, ads or data sales.", body: "No third-party scripts, no tracking, nothing to sell." },
 ] as const;
 
 export const PROTOTYPE_VS_PILOT = {
-  today: ["Made-up demo family only", "Data stays in this browser", "Links carry their own data after the #", "No accounts, no database"],
+  today: [
+    "Encrypts your tree with your passphrase (AES-256-GCM)",
+    "Keeps it only in this browser: no account, no database",
+    "Encrypts relatives' answers so only your tree can read them",
+    "Locks practice links with a one-time access code",
+  ],
   pilot: [
-    "BAA-covered hosting",
-    "A BAA with every practice and every vendor that touches the data",
-    "Audit log, MFA and encryption from day one",
-    "Consent records for every relative who answers",
-    "A breach-response plan",
+    "Remember your passphrase: nobody can reset it",
+    "Keep a backup file somewhere other than this device",
+    "Lock the app on a shared computer",
+    "Give the practice the access code separately from the link",
+    "Host Stemma yourself, or use a host you trust",
   ],
   refusal: "There's no such thing as “HIPAA certified”, so we'll never say it.",
 } as const;
@@ -141,7 +107,6 @@ export const NEVER = [
   "Show patients risk scores or alerts.",
   "Call this “HIPAA certified”. No such certification exists.",
   "Call a portal fact “verified”. It's labeled “from a portal record”.",
-  "Price per referral, new patient or booking.",
 ] as const;
 
 export const FDA_LINE = {
@@ -171,11 +136,12 @@ export const CHIP_EXAMPLES = [
 
 export const FAQ = [
   { q: "Is this a medical device?", a: "No. It organizes what your family reports, with sources. It doesn't diagnose or score risk. Guideline criteria appear only on the care-team page, for a clinician to judge." },
-  { q: "Where is my data stored?", a: "In this prototype, only in your browser. Invite, reply and summary links carry their data after the #, which browsers never send to a server. There's no account and no database." },
-  { q: "Is it HIPAA compliant?", a: "There's no such thing as HIPAA certification, and the prototype holds only made-up data. In a pilot, we will operate as a HIPAA business associate: we'll sign BAAs with practices and use only vendors that sign BAAs with us." },
-  { q: "Does the patient-portal connection really work?", a: "Yes, as a demo. It's a real SMART on FHIR sign-in against a public sandbox with made-up patients. The relative picks one fact to share, and everything else is discarded on the page. Shared facts are labeled “from a portal record”, never “verified”." },
+  { q: "Where is my data stored?", a: "Only in your browser, encrypted with a passphrase only you know (AES-256-GCM). Invite, reply and summary links carry their data after the #, which browsers never send to a server, and replies and practice links are encrypted too. There's no account and no database." },
+  { q: "Is it HIPAA compliant?", a: "There's no such thing as HIPAA certification. Stemma is software you run for your own family, and your tree never reaches the people who made it. If you host it for others, check what applies to you." },
+  { q: "Does the patient-portal connection really work?", a: "In the demo family, yes: a real SMART on FHIR sign-in against a public sandbox with made-up patients. Real families' invites don't offer it yet, because connecting a real portal needs registration with each health system." },
   { q: "What if a relative says no?", a: "Then that's the answer. “Chose not to share” shows on the tree and the summary, and only that person can decline for themselves." },
-  { q: "Who pays?", a: "Practices, starting with cardiology, at a flat fee that's never tied to referrals or new patients. Patients and relatives never pay. No ads, no data sales." },
+  { q: "What does it cost?", a: "Nothing. Stemma is free, open-source software under the MIT License. You can run it on your own computer or any web host. No ads, and no data to sell." },
+  { q: "What if I forget my passphrase?", a: "Nobody can recover it, including the people who made Stemma. That's what keeps your tree private. Keep the passphrase somewhere safe, and download an encrypted backup now and then." },
   { q: "Why cardiology?", a: "It's where clinician criteria start, because cardiology guidelines need the most detail: which relative, which side of the family and what age. Patients can use Stemma for any doctor's visit. They pick the visit type and the questions change with it: heart questions for cardiology, and a general set (heart disease, stroke, blood pressure, cholesterol, diabetes and common cancers) for any other visit. Only cardiology's care-team page adds guideline criteria; for other visits it lists the facts and the gaps, with no criteria applied." },
   { q: "Why not just a form?", a: "Forms flatten “I think it was 58?” into a checkbox. We keep who said it, how they know and what nobody knows yet, and relatives answer for themselves." },
 ] as const;

@@ -1,10 +1,11 @@
 "use client";
 
 import { ArrowRight, Check, Info } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { SEALED_PREFIX } from "@/lib/crypto";
 import { cleanReport } from "@/lib/sanitize";
-import { decodePayload, type ReplyPayload } from "@/lib/share";
-import { actions, useTree, type ImportResult } from "@/lib/store";
+import { readReply, type ReplyPayload } from "@/lib/share";
+import { actions, openSealedReply, useTree, useVaultState, vault, type ImportResult } from "@/lib/store";
 import type { Report } from "@/lib/types";
 import { useHash } from "@/lib/useHash";
 import { describeAnswer } from "./relative/describe";
@@ -22,11 +23,21 @@ import { Eyebrow } from "./ui/Eyebrow";
 export default function ReplyImport() {
   const tree = useTree();
   const hash = useHash();
-  const reply = useMemo<ReplyPayload | null | undefined>(() => {
-    if (hash === null) return undefined;
-    const r = decodePayload<ReplyPayload>(hash);
-    return r && r.v === 1 && typeof r.t === "string" && typeof r.p === "string" && Array.isArray(r.reports) ? r : null;
-  }, [hash]);
+  const mode = useVaultState();
+  const sealed = !!hash && hash.startsWith(SEALED_PREFIX);
+  // A sealed reply ("e1.…") opens only with this tree's private key, so it waits for the unlocked vault.
+  const [opened, setOpened] = useState<{ hash: string; reply: ReplyPayload | null } | null>(null);
+  useEffect(() => {
+    if (hash === null || (sealed && mode !== "unlocked")) return;
+    let live = true;
+    readReply(hash, openSealedReply)
+      .catch(() => null)
+      .then((r) => live && setOpened({ hash, reply: r }));
+    return () => {
+      live = false;
+    };
+  }, [hash, sealed, mode]);
+  const reply: ReplyPayload | null | undefined = hash === null || opened?.hash !== hash ? undefined : opened.reply;
   const shown = useMemo(() => (reply ? reply.reports.map(cleanReport).filter((r): r is Omit<Report, "id"> => !!r) : []), [reply]);
   const [result, setResult] = useState<ImportResult | null>(null);
   // The diff as it was before the import (afterwards the tree already holds the answers).
@@ -40,6 +51,7 @@ export default function ReplyImport() {
   const diff = frozen ?? live;
   const count = shown.length;
 
+  if (sealed && mode === "demo") return <SealedInDemo />;
   return (
     <main id="main" tabIndex={-1} className="min-h-[calc(100dvh-var(--app-header-h))] bg-mist/50 px-4 py-10 sm:py-14">
       <Card tier="floating" className="mx-auto flex w-full max-w-[560px] flex-col gap-6 p-5 sm:p-8">
@@ -50,8 +62,12 @@ export default function ReplyImport() {
             <span aria-hidden className="grid size-11 place-items-center rounded-full bg-mist text-fg-2">
               <Info className="size-5" strokeWidth={1.75} />
             </span>
-            <h1 className="font-display text-[1.75rem] leading-tight font-book text-fg">This link is incomplete</h1>
-            <p className="text-fg-2">Ask your relative to send the whole link again, including everything after the #.</p>
+            <h1 className="font-display text-[1.75rem] leading-tight font-book text-fg">{sealed ? "This reply isn’t for this tree" : "This link is incomplete"}</h1>
+            <p className="text-fg-2">
+              {sealed
+                ? "It was locked for a different family tree, or the link got cut off. Open it in the browser where you made your tree, or ask your relative to send the whole link again."
+                : "Ask your relative to send the whole link again, including everything after the #."}
+            </p>
           </div>
         ) : null}
 
@@ -147,5 +163,18 @@ function Callout({ children }: { children: ReactNode }) {
       <Info aria-hidden className="mt-0.5 size-5 shrink-0 text-fg-3" strokeWidth={1.75} />
       <span>{children}</span>
     </p>
+  );
+}
+
+/** An encrypted reply opened while exploring the demo: it belongs to the family's own (locked) tree. */
+function SealedInDemo() {
+  return (
+    <main id="main" tabIndex={-1} className="min-h-[calc(100dvh-var(--app-header-h))] bg-mist/50 px-4 py-10 sm:py-14">
+      <Card tier="floating" className="mx-auto flex w-full max-w-[560px] flex-col items-start gap-3 p-5 sm:p-8">
+        <h1 className="font-display text-[1.75rem] leading-tight font-book text-fg">These answers are for your own tree</h1>
+        <p className="text-fg-2">They&rsquo;re encrypted so only your tree can read them. Leave the demo and unlock your tree to add them.</p>
+        <Button onClick={() => vault.leaveDemo()}>Go to my tree</Button>
+      </Card>
+    </main>
   );
 }

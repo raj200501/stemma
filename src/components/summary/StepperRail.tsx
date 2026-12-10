@@ -19,6 +19,8 @@ export interface StepperRailProps {
   onCheckIn: () => void;
   link: string | null;
   qr: string | null;
+  /** The access code that opens a locked link (a family's own tree). Null for the demo's plain link. */
+  accessCode?: string | null;
   making: boolean;
   onMakeLink: () => void;
   copied: boolean;
@@ -135,7 +137,7 @@ function BringBody({ reviewed, onPrint, onCheckIn, hintId }: StepperRailProps & 
   );
 }
 
-function ShareBody({ reviewed, link, qr, making, onMakeLink, copied, onCopy, onDownload, hintId, idPrefix }: StepperRailProps & { hintId: string }) {
+function ShareBody({ reviewed, link, qr, accessCode, making, onMakeLink, copied, onCopy, onDownload, hintId, idPrefix }: StepperRailProps & { hintId: string }) {
   const block = useRef<HTMLDivElement>(null);
   // a new link: bring it into view inside the (scrollable) rail
   useEffect(() => {
@@ -178,6 +180,15 @@ function ShareBody({ reviewed, link, qr, making, onMakeLink, copied, onCopy, onD
               {copied ? "Copied" : "Copy"}
             </Button>
           </div>
+          {accessCode ? (
+            <div className="flex flex-col gap-1 rounded-sm border border-brand/30 bg-evergreen-50/70 px-3 py-2.5">
+              <p className="text-caption text-fg-2">Access code (the link won&rsquo;t open without it)</p>
+              <p className="font-mono text-[1.25rem] font-medium tracking-[0.12em] text-fg" aria-label={`Access code ${accessCode.split("").join(" ")}`}>
+                {accessCode}
+              </p>
+              <p className="text-caption text-fg-2">Give it to the practice separately from the link: say it at check-in, or write it down.</p>
+            </div>
+          ) : null}
           {qr ? (
             <div className="flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element -- a generated data: URL, not a static asset */}
@@ -198,8 +209,9 @@ function ShareBody({ reviewed, link, qr, making, onMakeLink, copied, onCopy, onD
           <p id={`${idPrefix}-link-note`} className="flex gap-1.5 border-t border-line pt-2.5 text-caption text-fg-3">
             <Lock aria-hidden className="mt-0.5 size-3.5 shrink-0" />
             <span>
-              The summary rides in the link after the #, so it never reaches our server. A production version would use encrypted SMART Health Links that
-              expire.
+              {accessCode
+                ? "The summary is encrypted inside the link, after the #, so it never reaches a server. Without the code, the link is unreadable."
+                : "The summary rides in the link after the #, so it never reaches a server. This is the made-up demo family, so the link isn’t locked."}
             </span>
           </p>
         </div>

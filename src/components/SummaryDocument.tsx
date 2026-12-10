@@ -138,7 +138,7 @@ export default function SummaryDocument({
           {clinician ? `${pack.careTeam.footer}${generalNoneNote(tree, pack)}` : ""}
         </p>
         <p className="font-mono text-eyebrow text-ink-3 uppercase">
-          Stemma · student prototype by Team 709 · prepared{" "}
+          Stemma · the family health tree · prepared{" "}
           <time dateTime={tree.updatedAt} suppressHydrationWarning>
             {fmtStamp(tree.updatedAt, { year: true })}
           </time>

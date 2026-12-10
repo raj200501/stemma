@@ -68,12 +68,12 @@ export function HeroCopy() {
         >
           Try the demo family
         </Button>
-        <Button href="#two-readers" variant="link" size="lg" className="self-center sm:self-auto">
-          See what your doctor gets
+        <Button href={SITE.startHref} variant="link" size="lg" className="self-center sm:self-auto">
+          Start your own tree
         </Button>
       </div>
       <p className="mt-8 font-mono text-eyebrow text-fg-3 uppercase motion-safe:animate-fade-up" style={enter(480)}>
-        Made-up family&nbsp;<span className="px-1 text-brand">·</span> Runs in your browser&nbsp;<span className="px-1 text-brand">·</span> No account
+        Open source&nbsp;<span className="px-1 text-brand">·</span> Encrypted in your browser&nbsp;<span className="px-1 text-brand">·</span> No account
       </p>
     </div>
   );

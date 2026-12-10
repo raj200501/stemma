@@ -1,6 +1,6 @@
 // P1: app chrome, site chrome, skip link and present mode (DESIGN §13.1 acceptance 5 and 7).
-import { HONESTY } from "../../src/content/site";
-import { axe, DESKTOP, expect, gotoApp, MOBILE, noHorizontalOverflow, pdfPageCount, ROUTES, test } from "./fixtures";
+import { HONESTY, SITE } from "../../src/content/site";
+import { axe, DESKTOP, expect, gotoApp, MOBILE, noHorizontalOverflow, ROUTES, test } from "./fixtures";
 
 const APP_ROUTES = ["/tree", "/summary"] as const;
 const MAIN_LINKS = ["Tree", "Pre-visit summary", "How it works"] as const;
@@ -25,7 +25,7 @@ for (const [label, device] of [
         await gotoApp(page, route);
         const ribbon = page.locator('header[data-shell="app"] [role="note"]');
         await expect(ribbon).toBeVisible();
-        await expect(ribbon).toContainText("Prototype with a made-up demo family. Please don't enter real health information.");
+        await expect(ribbon).toContainText(HONESTY.ribbon);
         const { all } = await axe(page, { rules: ["region"] });
         expect(all, all.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`).join("\n")).toEqual([]);
       });
@@ -78,7 +78,7 @@ test.describe("SiteNav", () => {
     expect(box!.height).toBeLessThanOrEqual(56);
     const fits = await nav.evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
     expect(fits).toBe(true);
-    await expect(nav.getByRole("link", { name: "Synthetic demo: made-up family, no real health data" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: HONESTY.navChipLabel })).toBeVisible();
     await expect(nav.getByRole("button", { name: "Menu" })).toBeVisible();
     await noHorizontalOverflow(page);
   });
@@ -86,10 +86,11 @@ test.describe("SiteNav", () => {
   test("desktop links, CTA and the honesty chip", async ({ page }) => {
     await gotoApp(page, "/how-it-works");
     const nav = page.locator('header[data-shell="site"]').getByRole("navigation", { name: "Main", exact: true });
-    for (const name of ["How it works", "For practices", "Privacy", "Research"]) await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
+    for (const name of ["How it works", "Privacy", "Research", "GitHub"]) await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
     await expect(nav.getByRole("link", { name: "How it works", exact: true })).toHaveAttribute("aria-current", "page");
-    await expect(nav.getByRole("link", { name: "Try the demo family" })).toHaveAttribute("href", "/tree");
-    await expect(nav.getByRole("link", { name: "Synthetic demo: made-up family, no real health data" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "GitHub", exact: true })).toHaveAttribute("href", SITE.repo);
+    await expect(nav.getByRole("link", { name: "Try the demo family" })).toHaveAttribute("href", SITE.demoHref);
+    await expect(nav.getByRole("link", { name: HONESTY.navChipLabel })).toBeVisible();
   });
 
   test("turns into night glass over a night band (including one added later), and back", async ({ page }) => {
@@ -130,7 +131,7 @@ test.describe("SiteNav", () => {
     await menuButton.click();
     const sheet = page.getByRole("dialog", { name: "Menu" });
     await expect(sheet).toBeVisible();
-    for (const name of ["How it works", "For practices", "Privacy", "Research", "Pilot"]) await expect(sheet.getByRole("link", { name, exact: true })).toBeVisible();
+    for (const name of ["How it works", "Privacy", "Research", "GitHub"]) await expect(sheet.getByRole("link", { name, exact: true })).toBeVisible();
     await expect(sheet.getByRole("link", { name: "Try the demo family" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();
@@ -140,8 +141,8 @@ test.describe("SiteNav", () => {
   test("footer carries the legal line and the team line", async ({ page }) => {
     await gotoApp(page, "/");
     const footer = page.locator('footer[data-shell="footer"]');
-    await expect(footer).toContainText("Not a medical device. Doesn't diagnose or score risk. Synthetic demo data only; please don't enter real health information.");
-    await expect(footer).toContainText("Team 709 (Raj Kashikar, Viha Srinivas, Unser Jaffry) · Product Studio · New York City");
+    await expect(footer).toContainText(HONESTY.footer);
+    await expect(footer).toContainText(HONESTY.team);
     await expect(footer.getByRole("link", { name: "Care-team view" })).toHaveAttribute("href", "/practice");
   });
 });
@@ -189,10 +190,12 @@ test.describe("Present mode", () => {
     await page.keyboard.press("Shift+P");
     await expect(html).toHaveAttribute("data-present", "");
     expect(await page.evaluate(() => sessionStorage.getItem("fht:present"))).toBe("1");
-    await page.getByRole("button", { name: "Start my own tree" }).click();
-    await page.getByRole("textbox", { name: "Your first name" }).press("Shift+P");
+    await page.getByRole("button", { name: /^Dad:/ }).click();
+    await page.locator('section[aria-label="Dad details"]').getByRole("button", { name: "Add how he died" }).click();
+    const field = page.getByRole("textbox", { name: "Cause, if known" });
+    await field.press("Shift+P");
     await expect(html).toHaveAttribute("data-present", "");
-    await page.getByRole("textbox", { name: "Your first name" }).blur();
+    await field.blur();
     await page.keyboard.press("Shift+P");
     await expect(html).not.toHaveAttribute("data-present", "");
     expect(await page.evaluate(() => sessionStorage.getItem("fht:present"))).toBeNull();
@@ -205,23 +208,13 @@ test.describe("Placeholder routes (P1 → P4)", () => {
     const hrefs = await page.locator('header[data-shell="site"] a[href^="/"], footer[data-shell="footer"] a[href^="/"]').evaluateAll((as) => [
       ...new Set(as.map((a) => (a as HTMLAnchorElement).getAttribute("href")!.split("#")[0])),
     ]);
-    for (const href of [...hrefs, "/pilot", "/for-practices", "/privacy"]) {
+    for (const href of [...hrefs, "/privacy"]) {
       const res = await page.request.get(href);
       expect(res.status(), href).toBe(200);
     }
     await gotoApp(page, "/privacy");
     await expect(page.locator("#prototype")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Security & privacy");
-    await gotoApp(page, "/pilot");
-    await expect(page.locator("#contact")).toBeVisible();
-    await gotoApp(page, "/for-practices");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  });
-
-  test("the /pilot placeholder prints on one Letter page (DESIGN §14)", async ({ page }) => {
-    await page.setViewportSize({ width: 1360, height: 900 });
-    await gotoApp(page, "/pilot");
-    expect(pdfPageCount(await page.pdf({ format: "Letter", printBackground: true }))).toBe(1);
   });
 });
 

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
-import { ArrowRight, Building, Check, Link2, Smartphone, UserRound } from "lucide-react";
+import { ArrowRight, Building, Link2, Smartphone, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import SummaryDocument from "@/components/SummaryDocument";
 import { DEMO, report } from "@/components/content/demoFamily";
@@ -12,7 +12,6 @@ import { renderResearch } from "@/components/content/researchHtml";
 import { ResponsiveTable } from "@/components/content/ResponsiveTable";
 import { SubNav } from "@/components/content/SubNav";
 import { Button } from "@/components/ui/Button";
-import { Cite } from "@/components/ui/Cite";
 import { cn } from "@/components/ui/cn";
 import { Container } from "@/components/ui/Container";
 import { FlowDiagram } from "@/components/ui/FlowDiagram";
@@ -23,7 +22,7 @@ import { FLOW, SITE } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "How it works",
-  description: "How Stemma works in four steps, then the research behind each choice: patient portals, privacy, clinical criteria and the business.",
+  description: "How Stemma works in four steps, then the research behind each choice: where data lives, patient portals and clinical criteria.",
 };
 
 // Every string below is fact-checked against docs/research.md (five research tracks, October 2026). The arrays and the
@@ -41,16 +40,6 @@ const bottomLine = [
     cite: [84],
   },
   {
-    k: "HIPAA starts when practices pay",
-    v: "A patient-chosen app isn't covered by HIPAA; the FTC Health Breach Notification Rule and state laws are. Once a practice pays and summaries feed its chart, the team is a business associate and needs BAAs with every practice and vendor.",
-    cite: [33, 36, 35],
-  },
-  {
-    k: "Box is the wrong home for the tree",
-    v: "Box signs a BAA only on Enterprise plans and stores files, not relational data. Keep the tree in a BAA-covered Postgres database; use Box at most to drop the summary PDF into a practice's own Box.",
-    cite: [55, 56, 57],
-  },
-  {
     k: "MyChart works for one fact, not the whole history",
     v: "A free, read-only Epic app can reach a relative's own problem list. Epic's family-history API isn't part of USCDI, so each health system must approve it by hand. A portal date can be when a problem was listed, not diagnosed.",
     cite: [5, 7, 10, 8],
@@ -63,18 +52,6 @@ const bottomLine = [
 ] as const;
 const finding = (k: string) => bottomLine.find((b) => b.k === k)!;
 
-const dataStages = [
-  ["Tree", "In the browser only", "Postgres (Neon Scale, under a BAA) behind Vercel Pro + BAA add-on", "Plus field-level encryption for notes"],
-  ["Invites and replies", "Data after the # in the link", "Server records behind hashed, expiring, revocable tokens", "Same"],
-  [
-    "Portal fact",
-    "Public SMART sandbox, synthetic patients",
-    "Epic production app, read-only USCDI scopes, auto-distributed",
-    "Plus aggregator or TEFCA partner",
-  ],
-  ["Summary to practice", "Print/PDF, read-only link, FHIR file", "PDF, SMART Health Link, fax from a BAA-covered backend", "Plus Direct messaging, EHR app"],
-  ["Who could be harmed", "Nobody (synthetic data)", "Real families: BAAs, audit log, MFA, breach plan", "Same, at scale"],
-];
 
 const criteria = [
   ["Early heart disease (heart attack, stent, bypass, angina)", "Parent or sibling", "Men < 55, women < 65", "ACC/AHA 2018; 2026 dyslipidemia"],
@@ -86,27 +63,7 @@ const criteria = [
   ["Atrial fibrillation in a relative", "—", "—", "No verified criterion: shown as “also noted”"],
 ];
 
-const market = [
-  ["US independent cardiology", "7,699 cardiologists × $500/yr", "$3.8M"],
-  ["Same, at $99/month (a hypothesis we test)", "7,699 × $1,188/yr", "$9.1M"],
-  ["NYC independent", "285–320 × $500/yr", "$0.14M – $0.16M"],
-];
 
-const risks = [
-  [
-    "A practice manager will pay for a tool that bills nothing",
-    "5 practice-manager conversations with a one-page price card ($500 per cardiologist per year)",
-    "3 of 5 name the budget owner and accept $500/yr in principle; 1 signs a non-binding letter of intent",
-  ],
-  [
-    "Patients finish the tree before the visit",
-    "Moderated usability sessions with a fictional family",
-    "Median ≤ 15 min, no wrong-side errors; pilot ≥ 40% completion",
-  ],
-  ["Relatives respond", "Fake-door invite that collects nothing; count opens in 72 hours", "≥ 25% get one relative contribution"],
-  ["Clinicians trust a patient-built summary", "Show the synthetic one-pager to 5 clinicians; time the scan", "≥ 4/5 usefulness; scan < 1 minute"],
-  ["Regulatory lines hold", "FTC Mobile Health Apps tool; law clinic consult; recheck NY bill", "No patient-facing recommendations; BAA template ready"],
-];
 
 const roles = [
   {
@@ -140,25 +97,12 @@ const roles = [
   },
 ];
 
-const say = [
-  "“Built to operate as a HIPAA business associate, using only vendors that sign BAAs.”",
-  "“From <health system>’s record, retrieved <date>.”",
-  "“Does not diagnose. A clinician decides what matters.”",
-];
-const notThat = [
-  "“HIPAA certified” or a HIPAA badge (no such certification exists; see the FTC’s GoodRx case).",
-  "“HIPAA-compliant cloud (Box)” or “verified diagnosis”.",
-  "“GINA protects you from insurers” without the life, disability and LTC caveat.",
-];
 
 const SECTIONS = [
   { id: "product", label: "The product" },
   { id: "data", label: "Where data goes" },
   { id: "portals", label: "Patient portals" },
-  { id: "privacy", label: "Privacy" },
   { id: "clinical", label: "Clinical criteria" },
-  { id: "business", label: "Business" },
-  { id: "risks", label: "Riskiest assumptions" },
 ] as const;
 
 /** A page band under the sticky sub-nav: anchors land below both navs. */
@@ -229,7 +173,7 @@ export default function HowItWorks() {
         eyebrow="How it works"
         title="How it works, and how it would really work."
         underline="really"
-        lead="The product in four steps, then the research behind each choice: patient portals, privacy, clinical criteria and the business."
+        lead="The product in four steps, then the research behind each choice: where data lives, patient portals and clinical criteria."
         aside={<ResearchTracks />}
       >
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -251,7 +195,7 @@ export default function HowItWorks() {
             id="product-title"
             eyebrow="The product"
             title="The product in four steps."
-            lead="Alex’s family is made up. Each step below is a piece of the working prototype, with the same people and the same answers."
+            lead="Alex’s family is made up. Each step below is a piece of the real app, with the same people and the same answers."
           />
           <ProductSteps className="mt-12" patientDoc={<SummaryDocument tree={DEMO} audience="patient" headingLevel={4} />} />
 
@@ -302,35 +246,23 @@ export default function HowItWorks() {
             id="data-title"
             eyebrow="Where data goes"
             title="Where the data lives."
-            lead="In this prototype the tree never leaves your browser. Links carry their own data after the #, and the practice gets a read-only copy."
+            lead="Your tree never leaves your browser. Links carry their own data after the #, and the practice gets a read-only copy."
           />
           <div className="mt-12 rounded-xl border border-line bg-surface p-5 shadow-sm sm:p-8 lg:px-12 lg:py-10 xl:px-24">
             <FlowDiagram {...FLOW} />
           </div>
-          <div className="mt-16 flex flex-col gap-5">
-            <SubHeading>Prototype, pilot, product</SubHeading>
-            <ResponsiveTable
-              caption="Where the data lives at each stage"
-              columns={[{ label: "Stage", srOnly: true }, { label: "Prototype (now, $0)" }, { label: "Paid pilot (1–3 practices)" }, { label: "Product" }]}
-              rows={dataStages.map((r) => ({ head: r[0], cells: r.slice(1) }))}
-              emphasize={1}
-            />
-            <Note>
-              A lean BAA-covered stack (Vercel Pro with the HIPAA add-on, Neon Scale, Amazon SES) costs roughly $400–550 a month before any revenue.
-              Vercel&rsquo;s free Hobby plan is non-commercial and signs no BAA, which is why this prototype holds made-up data only.
-              <Cite n={[61, 63, 68, 58]} />
-            </Note>
-            <aside aria-label="Sending to a practice's Box folder" className="mt-4 flex max-w-[68ch] gap-4 rounded-lg border border-line bg-mist p-5">
-              <span aria-hidden className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-sm bg-surface text-fg-2">
-                <Building className="size-4" strokeWidth={1.75} />
-              </span>
-              <p className="text-small text-fg-2">
-                <span className="font-strong text-fg">Box, later. </span>
-                Sending the summary into a practice&rsquo;s own Box Enterprise folder needs a signed BAA, so it&rsquo;s planned for the paid pilot, not this
-                prototype.
-                <Cite n={[55, 57]} />
-              </p>
-            </aside>
+          <div className="mt-16 flex max-w-[68ch] flex-col gap-4 text-body text-fg-2">
+            <SubHeading>Encrypted on your device</SubHeading>
+            <p>
+              Your tree is encrypted with your passphrase (AES-256-GCM) before it&rsquo;s saved in this browser, and it&rsquo;s decrypted only in memory
+              while you use it. A relative&rsquo;s reply is encrypted on their phone to your tree&rsquo;s key, and a practice link opens only with an
+              access code you give the front desk. There&rsquo;s no server that ever sees a family&rsquo;s data, so there&rsquo;s nothing to breach.
+            </p>
+            <p>
+              <Button href="/privacy" variant="link" iconRight={<ArrowRight />}>
+                The full security model
+              </Button>
+            </p>
           </div>
         </Band>
 
@@ -379,80 +311,6 @@ export default function HowItWorks() {
           </div>
         </Band>
 
-        {/* 4. Privacy */}
-        <Band id="privacy">
-          <SectionHeading
-            id="privacy-title"
-            eyebrow="Privacy"
-            title="Privacy and compliance"
-            lead="Who is covered by what, and the words we will and won’t use."
-          />
-          <div className="mt-12 grid gap-4 md:grid-cols-2">
-            {[finding("HIPAA starts when practices pay"), finding("Box is the wrong home for the tree")].map((b) => (
-              <Finding key={b.k} title={b.k} cite={b.cite}>
-                {b.v}
-              </Finding>
-            ))}
-          </div>
-          <div className="mt-16 grid gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <SubHeading>When HIPAA applies</SubHeading>
-              <ul className="mt-5 flex flex-col divide-y divide-line border-y border-line">
-                <li className="py-4 text-body text-fg-2">
-                  <strong className="font-strong text-fg">Patient uses the app on their own:</strong> not HIPAA. FTC Health Breach Notification Rule, FTC
-                  Act, and state laws (WA, CA, CT, NV; NY passed both houses, not yet signed).
-                  <Cite n={[33, 36]} />
-                </li>
-                <li className="py-4 text-body text-fg-2">
-                  <strong className="font-strong text-fg">Relative shares a portal fact:</strong> their own right of access; once released to the app it
-                  leaves HIPAA.
-                </li>
-                <li className="py-4 text-body text-fg-2">
-                  <strong className="font-strong text-fg">Practice pays and summaries feed its chart:</strong> the team is a business associate. BAAs with
-                  every practice and vendor, a risk analysis, MFA and encryption.
-                  <Cite n={35} />
-                </li>
-                <li className="py-4 text-body text-fg-2">
-                  <strong className="font-strong text-fg">Family history is genetic information</strong> (GINA). It protects against health insurers and
-                  employers, not life, disability or long-term-care insurers. No insurer or employer channels, no data sales, ever.
-                </li>
-              </ul>
-            </div>
-            <div className="lg:col-span-6">
-              <SubHeading>Say this, not that</SubHeading>
-              <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                <div className="rounded-lg border border-known/30 bg-known-bg/50 p-5">
-                  <p className="font-mono text-eyebrow text-known-ink uppercase">Say this</p>
-                  <ul className="mt-3 flex flex-col gap-3">
-                    {say.map((s) => (
-                      <li key={s} className="flex gap-2.5 text-small text-fg">
-                        <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-known" strokeWidth={2.5} />
-                        <span>{s}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="rounded-lg border border-line bg-surface p-5">
-                  <p className="font-mono text-eyebrow text-fg-3 uppercase">Not that</p>
-                  <ul className="mt-3 flex flex-col gap-3">
-                    {notThat.map((s) => (
-                      <li key={s} className="flex gap-2.5 text-small text-fg-3">
-                        <span aria-hidden className="mt-[0.6em] h-px w-3 shrink-0 bg-fg-3" />
-                        <span className="line-through decoration-fg-3/70">
-                          <span className="sr-only">Don&rsquo;t say: </span>
-                          {s}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-              <Button href="/privacy" variant="link" iconRight={<ArrowRight />} className="mt-6">
-                Security &amp; privacy in this prototype
-              </Button>
-            </div>
-          </div>
-        </Band>
 
         {/* 5. Clinical criteria */}
         <Band id="clinical" tone="white">
@@ -488,73 +346,7 @@ export default function HowItWorks() {
           </div>
         </Band>
 
-        {/* 6. Business */}
-        <Band id="business">
-          <SectionHeading id="business-title" eyebrow="Business" title="The business" lead="Who pays, what it’s worth, and why the first market is small on purpose." />
-          <div className="mt-12 grid gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <SubHeading>Who pays, and for what</SubHeading>
-              <ul className="mt-5 flex flex-col divide-y divide-line border-y border-line">
-                <li className="py-4 text-body text-fg-2">
-                  <strong className="font-strong text-fg">Free for patients and relatives</strong>, with no ads and no data sales written into the terms.
-                </li>
-                <li className="py-4 text-body text-fg-2">
-                  <strong className="font-strong text-fg">Practices pay, starting with independent cardiology:</strong> a $1,000, 12-week pilot credited
-                  to year one, then a flat $500 per cardiologist per year ($99 per cardiologist per month is a hypothesis we also test). Never priced per
-                  referral or new patient (anti-kickback risk).
-                </li>
-                <li className="py-4 text-body text-fg-2">
-                  <strong className="font-strong text-fg">No billing code pays for family history</strong> (96160 risk assessment: $3.01; genetic
-                  counseling is bundled). The value is staff time saved and relatives identified for screening.
-                  <Cite n={103} />
-                </li>
-                <li className="py-4 text-body text-fg-2">
-                  <strong className="font-strong text-fg">Competition:</strong> we found no patient-facing cardiology family-tree product combining
-                  relative-filled branches, per-fact sources, a portal fact and a cardiology one-pager. Lab-funded tools are mostly cancer-focused; FamGenix
-                  ($500/yr, with a cardio add-on) deserves a hands-on look.
-                  <Cite n={111} />
-                </li>
-              </ul>
-            </div>
-            <div className="flex min-w-0 flex-col gap-5 lg:col-span-6">
-              <SubHeading>Market size, with the math</SubHeading>
-              <ResponsiveTable
-                caption="Market size, with the math"
-                columns={[{ label: "Segment" }, { label: "The math" }, { label: "Per year" }]}
-                rows={market.map((r) => ({ head: r[0], cells: [r[1], <strong key="v" className="font-strong whitespace-nowrap text-fg tabular-nums">{r[2]}</strong>] }))}
-              />
-              <Note>
-                NYC is a pilot market, not a revenue market; 76–79% of NYC cardiology clinicians sit inside six large health systems (NYU, Columbia, Mount Sinai,
-                Northwell, Montefiore, Weill Cornell). Growth would come from larger groups, health systems, primary care (the Medicare wellness visit requires family history) and genetics programs.
-                <Cite n={[99, 104]} /> Each new specialty reuses the tree and adds its own questions and clinician criteria. Two question sets exist today: cardiology’s,
-                with guideline criteria, and a general set for any other visit, with none.
-              </Note>
-              <Button href="/pilot" variant="link" iconRight={<ArrowRight />} className="self-start">
-                The proposed pilot
-              </Button>
-            </div>
-          </div>
-        </Band>
 
-        {/* 7. Riskiest assumptions */}
-        <Band id="risks" tone="white">
-          <SectionHeading
-            id="risks-title"
-            eyebrow="Riskiest assumptions"
-            title="Riskiest assumptions, and the cheapest test for each"
-            lead="What has to be true for this to work, and how we would find out cheaply."
-          />
-          <ResponsiveTable
-            className="mt-12"
-            caption="Riskiest assumptions, the cheapest test and the pass mark"
-            columns={[{ label: "Assumption" }, { label: "Cheapest test" }, { label: "Pass mark" }]}
-            rows={risks.map((r) => ({ head: r[0], cells: r.slice(1) }))}
-          />
-          <p className="mt-6 max-w-[68ch] rounded-lg border border-line bg-paper p-5 text-small text-fg-2">
-            <strong className="font-strong text-fg">Pilot:</strong> 12 weeks with 1–3 independent NYC groups, $1,000 flat, credited to year one.
-            Continue if at least 1 of 3 practices converts to paid and at least 40% of invited patients complete the tree before the visit.
-          </p>
-        </Band>
       </div>
 
       <section aria-labelledby="hiw-cta" data-theme="paper" data-nav-theme="paper" className="aurora grain border-t border-line py-20 text-fg lg:py-28">
@@ -563,14 +355,14 @@ export default function HowItWorks() {
             <h2 id="hiw-cta" className="max-w-[18ch] font-display text-display-l font-book text-fg">
               See it with the demo family.
             </h2>
-            <p className="mt-4 max-w-[52ch] text-lead text-fg-2">Alex, Mom, Uncle Dev and the rest are made up. Every screen is the working prototype.</p>
+            <p className="mt-4 max-w-[52ch] text-lead text-fg-2">Alex, Mom, Uncle Dev and the rest are made up. Every screen is the real app.</p>
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <Button href={SITE.demoHref} size="lg" iconRight={<ArrowRight />}>
               Try the demo family
             </Button>
-            <Button href="/for-practices" variant="link" size="lg" iconRight={<ArrowRight />}>
-              For practices
+            <Button href={SITE.startHref} variant="link" size="lg" iconRight={<ArrowRight />}>
+              Start your own tree
             </Button>
           </div>
         </Container>

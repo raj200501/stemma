@@ -6,7 +6,7 @@ import path from "node:path";
 import { describe, test } from "node:test";
 import { cn } from "../src/components/ui/cn";
 import { sourceChipText } from "../src/components/ui/SourceChip";
-import { BRAND_LINE, HONESTY, PATIENT_QUESTIONS, pilotCta, pilotHref, SITE, STATS } from "../src/content/site";
+import { BRAND_LINE, HONESTY, PATIENT_QUESTIONS, SITE, STATS } from "../src/content/site";
 import { statusWord } from "../src/components/tree/model";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -180,15 +180,6 @@ describe("content and primitives", () => {
     assert.equal(sourceChipText("record", undefined, "2009-03-14", "Simulated portal record"), "PORTAL RECORD · SIMULATED · 2009");
     assert.doesNotMatch(sourceChipText("record"), /verified/i);
   });
-  test("pilot CTAs fall back to /pilot#contact without NEXT_PUBLIC_PILOT_EMAIL", () => {
-    if (!SITE.pilotEmail) assert.equal(pilotHref(), "/pilot#contact");
-    else assert.match(pilotHref(), /^mailto:/);
-  });
-  test("the pilot CTA never promises a conversation it can't start", () => {
-    const cta = pilotCta();
-    if (!SITE.pilotEmail) assert.deepEqual(cta, { href: "/pilot", label: "See the pilot brief", contact: false });
-    else assert.deepEqual(cta, { href: pilotHref(), label: "Request a pilot conversation", contact: true });
-  });
   test("tree status words are the A3 labels, never abbreviated or clinical, and fit a node's status line", () => {
     const words = (["known", "conflicting", "unknown", "declined", "pending"] as const).map((s) => statusWord(s));
     assert.deepEqual(words, ["Known", "Reports disagree", "Unknown", "Chose not to share", "Not asked yet"]);
@@ -203,13 +194,13 @@ describe("content and primitives", () => {
   });
   test("every stat carries a citation; honesty copy is present", () => {
     for (const s of STATS) assert.ok(s.cite > 0 && s.source.length > 0);
-    assert.match(HONESTY.ribbon, /made-up demo family/);
+    assert.match(HONESTY.ribbon, /made-up demo family/i);
     assert.doesNotMatch(Object.values(HONESTY).join(" "), /HIPAA (certified|compliant)|verified/i);
   });
   test("the brand is Stemma, the family health tree, with the one Asclepius line (BRAND.md)", () => {
     assert.equal(SITE.name, "Stemma");
     assert.equal(SITE.descriptor, "the family health tree");
-    assert.equal(SITE.url, "https://stemmahealth.vercel.app");
+    assert.equal(SITE.url, process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000");
     assert.equal(
       BRAND_LINE,
       "Named for the stemma, the ancient family-tree diagram. The mark is the Rod of Asclepius, the Greek god of medicine: in ancient Greece, medicine was a family business.",

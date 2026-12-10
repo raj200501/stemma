@@ -3,7 +3,7 @@
 import { ArrowUpRight, Check, Copy, Eye, Lock, Share2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { buildInvite, inviteUrl } from "@/lib/share";
-import { actions, deviceId } from "@/lib/store";
+import { actions, deviceId, replyPublicKey } from "@/lib/store";
 import type { PersonView } from "@/lib/status";
 import type { FamilyTree } from "@/lib/types";
 import { LogoMark } from "@/components/brand/LogoMark";
@@ -31,7 +31,7 @@ export function InviteBox({ tree, view, onDone }: { tree: FamilyTree; view: Pers
   const p = view.person;
   const short = shortName(p.label);
   const asker = tree.patientName === "You" ? "Your relative" : tree.patientName;
-  const [url] = useState(() => inviteUrl(window.location.origin, buildInvite(tree, p, deviceId())));
+  const [url] = useState(() => inviteUrl(window.location.origin, buildInvite(tree, p, deviceId(), replyPublicKey())));
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);

@@ -1,15 +1,17 @@
 "use client";
 
-import { BookOpen, ChevronDown, FileText, Network } from "lucide-react";
+import { BookOpen, ChevronDown, FileText, LockKeyhole, Network } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, type ReactNode } from "react";
-import { useTree } from "@/lib/store";
+import { useTree, useVaultState, vault } from "@/lib/store";
 import { Lockup } from "./brand/Lockup";
 import { cn } from "./ui/cn";
 import { HonestyRibbon } from "./ui/HonestyRibbon";
 import { Popover } from "./ui/Popover";
 import { useGlide } from "./ui/useGlide";
+import { Button } from "./ui/Button";
+import { VaultGate } from "./vault/VaultGate";
 
 type Active = "tree" | "summary" | "how";
 
@@ -29,18 +31,22 @@ export default function AppShell({ children, active }: { children: ReactNode; ac
   const current: Active | undefined = active ?? NAV.find((n) => pathname === n.href || pathname?.startsWith(`${n.href}/`))?.key;
   const pill = useRef<HTMLSpanElement>(null);
   useGlide("appshell-nav-pill", pill, current);
+  const mode = useVaultState();
+  const open = mode === "demo" || mode === "unlocked";
 
   return (
     <div className="min-h-dvh bg-bg text-fg [--app-header-h:92px] print:min-h-0 print:bg-white">
       <header data-shell="app" className="relative z-(--z-nav) md:sticky md:top-0 print:hidden">
-        <HonestyRibbon />
+        {mode === "demo" ? <HonestyRibbon variant="demo" /> : mode === "unlocked" || mode === "locked" ? <HonestyRibbon variant="personal" /> : null}
         <div className="relative flex h-[60px] items-center gap-3 px-4 md:px-6">
           <div aria-hidden className="glass absolute inset-0 -z-10 border-b border-line" />
           <div className="flex min-w-0 items-center gap-2.5">
             <Lockup href="/" size={26} surface="white" />
-            <span className="hidden rounded-xs bg-sunken px-1.5 py-0.5 font-mono text-eyebrow font-medium text-fg-2 uppercase min-[400px]:inline md:max-lg:hidden">Prototype</span>
+            {mode === "demo" ? (
+              <span className="hidden rounded-xs bg-sunken px-1.5 py-0.5 font-mono text-eyebrow font-medium text-fg-2 uppercase min-[400px]:inline md:max-lg:hidden">Demo</span>
+            ) : null}
           </div>
-          <nav
+          {open ? <nav
             aria-label="Main"
             className={cn(
               "md:mx-auto md:rounded-full md:bg-sunken md:p-1",
@@ -77,13 +83,20 @@ export default function AppShell({ children, active }: { children: ReactNode; ac
                 );
               })}
             </ul>
-          </nav>
+          </nav> : null}
           <div className="ml-auto md:ml-0">
-            <RoleMenu pathname={pathname} />
+            {mode === "demo" ? <RoleMenu pathname={pathname} /> : null}
+            {mode === "unlocked" ? (
+              <Button variant="ghost" size="sm" iconLeft={<LockKeyhole />} onClick={() => void vault.lock()} aria-label="Lock your tree" className="max-lg:size-11 max-lg:px-0">
+                <span className="max-lg:sr-only">Lock</span>
+              </Button>
+            ) : null}
           </div>
         </div>
       </header>
-      <div className="max-md:pb-[calc(64px+env(safe-area-inset-bottom))]">{children}</div>
+      <div className={open ? "max-md:pb-[calc(64px+env(safe-area-inset-bottom))]" : undefined}>
+        <VaultGate>{children}</VaultGate>
+      </div>
     </div>
   );
 }

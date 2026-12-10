@@ -5,7 +5,8 @@
 // /view# link (shareableTree, packed after the #), the QR and the FHIR download.
 import { ChevronLeft, Send } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { packJson } from "@/lib/compress";
+import { deflateJson, packJson } from "@/lib/compress";
+import { lockWithCode, randomCode } from "@/lib/crypto";
 import { packFor } from "@/lib/packs";
 import { shareableTree } from "@/lib/redact";
 import { actions, useTree } from "@/lib/store";
@@ -22,7 +23,7 @@ import { Sheet } from "./ui/Sheet";
 import { useStickyInset } from "./ui/StickyActionBar";
 import { toast } from "./ui/Toast";
 
-type Shared = { key: string; link: string; qr: string | null };
+type Shared = { key: string; link: string; qr: string | null; code: string | null };
 
 export default function SummaryPage() {
   const tree = useTree();
@@ -46,15 +47,19 @@ export default function SummaryPage() {
   const contentKey = `${tree.id}|${tree.reports.map((r) => r.id).join()}|${people}|${tree.reviewedAt}|${tree.visit?.date}|${tree.visit?.type ?? ""}|${tree.visit?.specialty ?? ""}`;
   const link = shared?.key === contentKey ? shared.link : null;
   const qr = shared?.key === contentKey ? shared.qr : null;
+  const accessCode = shared?.key === contentKey ? shared.code : null;
 
   const makeLink = useCallback(async () => {
     const key = contentKey;
     setMaking(true);
     try {
-      const packed = await packJson(shareableTree(tree));
-      const url = `${window.location.origin}/view#${packed}`;
-      const code = await qrDataUrl(url);
-      setShared({ key, link: url, qr: code });
+      const copy = shareableTree(tree);
+      // A family's own tree: the link is locked with a fresh access code, told to the practice separately, so the link
+      // alone (in a chat log, an email, a photo of the QR) reveals nothing. The made-up demo family stays a plain link.
+      const code = tree.synthetic ? null : randomCode();
+      const fragment = code ? await lockWithCode(code, await deflateJson(copy)) : await packJson(copy);
+      const url = `${window.location.origin}/view#${fragment}`;
+      setShared({ key, link: url, qr: await qrDataUrl(url), code });
       actions.markShared();
       return url;
     } finally {
@@ -74,7 +79,13 @@ export default function SummaryPage() {
       setCopied(true);
       window.clearTimeout(copiedTimer.current);
       copiedTimer.current = window.setTimeout(() => setCopied(false), 1800);
-      toast({ title: "Link copied", body: "Send it to the practice. It opens a read-only copy for your care team.", tone: "brand" });
+      toast({
+        title: "Link copied",
+        body: accessCode
+          ? `Send it to the practice, and give them the access code ${accessCode} another way (say it, or write it down).`
+          : "Send it to the practice. It opens a read-only copy for your care team.",
+        tone: "brand",
+      });
     } else {
       toast({ title: "Couldn’t copy the link", body: "Select it in the box and copy it yourself." });
     }
@@ -98,6 +109,7 @@ export default function SummaryPage() {
     onCheckIn,
     link,
     qr,
+    accessCode,
     making,
     onMakeLink: () => void makeLink(),
     copied,
@@ -187,7 +199,7 @@ export default function SummaryPage() {
         </div>
       </Sheet>
 
-      <CheckInSheet open={checkIn} onClose={() => setCheckIn(false)} tree={tree} link={link} qr={qr} copied={copied} onCopy={onCopy} />
+      <CheckInSheet open={checkIn} onClose={() => setCheckIn(false)} tree={tree} link={link} qr={qr} accessCode={accessCode} copied={copied} onCopy={onCopy} />
     </main>
   );
 }

@@ -5,7 +5,6 @@ import { FaqSection } from "@/components/landing/FaqSection";
 import { FinalCta } from "@/components/landing/FinalCta";
 import { GuidedChips } from "@/components/landing/GuidedChips";
 import { HeroCopy } from "@/components/landing/HeroCopy";
-import { PracticeBand } from "@/components/landing/PracticeBand";
 import { PrivacyBand } from "@/components/landing/PrivacyBand";
 import { ProblemStats } from "@/components/landing/ProblemStats";
 import { ProductTour } from "@/components/landing/ProductTour";
@@ -45,7 +44,7 @@ export default function Home() {
             id="product-title"
             eyebrow="The product, live"
             title="This is the real app. Go ahead, click Dad."
-            lead="Alex's family is made up. Every node, chip and page below is the working prototype, running in your browser."
+            lead="Alex's family is made up. Every node, chip and page below is the real app, running in your browser."
           />
           <Reveal className="mt-12 lg:mt-16">
             <ProductTour views={views} receipts={receipts} patientDoc={patientDoc} clinicianDoc={clinicianDoc} />
@@ -68,9 +67,6 @@ export default function Home() {
       </div>
       <div className="cv-auto">
         <TwoReaders patientDoc={patientDoc} clinicianDoc={clinicianDoc} />
-      </div>
-      <div className="cv-auto">
-        <PracticeBand />
       </div>
       <div className="cv-auto">
         <WhatWeHeard />

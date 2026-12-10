@@ -1,7 +1,7 @@
 // Contract for "/" (owner: P3; DESIGN §8 and §13.3, AMENDMENTS A1).
 // Runs against `next start` (production CSP). The embedded SummaryDocuments (P7) render with headingLevel={3}, so their
 // headings sit inside the page outline (title h3 under the section's h2, then h4/h5).
-import { FAQ, HONESTY, INTERVIEWS, PROTOTYPE_VS_PILOT, STATS } from "../../src/content/site";
+import { FAQ, HONESTY, INTERVIEWS, PROTOTYPE_VS_PILOT, SITE, STATS } from "../../src/content/site";
 import {
   DESKTOP,
   expect,
@@ -30,7 +30,6 @@ const H2S = [
   "Grandpa answers from his phone. No app, no account.",
   "A paper trail, not a data trail.",
   "You see facts and questions. Your cardiologist sees the criteria.",
-  "Family history that arrives before the patient does.",
   "What we heard",
   "Straight answers.",
   "Walk in knowing who, what, and at what age.",
@@ -55,7 +54,7 @@ test.describe("structure", () => {
     const h1s = (await outline(page)).filter(([l]) => l === 1);
     expect(h1s).toEqual([[1, H1]]);
     await expect(page.locator("h1#hero-title")).toBeVisible();
-    await expect(page.getByRole("link", { name: /Try the demo family/ }).first()).toHaveAttribute("href", "/tree");
+    await expect(page.getByRole("link", { name: /Try the demo family/ }).first()).toHaveAttribute("href", SITE.demoHref);
     await expect(page).toHaveTitle("Stemma — the family health tree");
     expect(await page.title()).toContain("Stemma");
   });
@@ -89,12 +88,12 @@ test.describe("structure", () => {
     await expect(heard.getByRole("link", { name: "All 21 interviews" })).toHaveAttribute("href", "/research/interviews");
   });
 
-  test("care-team links go to /practice (AMENDMENTS A1); the hero's second CTA lands on #two-readers", async ({ page }) => {
+  test("care-team links go to /practice (AMENDMENTS A1); the hero's second CTA starts your own tree", async ({ page }) => {
     await gotoApp(page, "/");
     await expect(page.locator('a[href*="view=care-team"]')).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "See the care-team view" })).toHaveAttribute("href", "/practice");
+    await expect(page.locator('footer[data-shell="footer"]').getByRole("link", { name: "Care-team view" })).toHaveAttribute("href", "/practice");
     await expect(page.getByRole("button", { name: "Practice view" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "See what your doctor gets" })).toHaveAttribute("href", "#two-readers");
+    await expect(page.getByRole("link", { name: "Start your own tree" }).first()).toHaveAttribute("href", SITE.startHref);
     await expect(page.locator("section#two-readers")).toHaveCount(1);
   });
 });

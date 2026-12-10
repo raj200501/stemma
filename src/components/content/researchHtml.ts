@@ -148,7 +148,7 @@ export function countWords(md: string): number {
 
 /** The whole pipeline: markdown in, article HTML + outline + meta out. */
 export function renderResearch(md: string): ResearchDoc {
-  const source = normalizeSourceLists(md.replace("[`mvp-spec.md`](./mvp-spec.md)", "`docs/mvp-spec.md` in the repository"));
+  const source = normalizeSourceLists(md.replace("[`mvp-spec.md`](./mvp-spec.md)", "`docs/archive/mvp-spec.md` in the repository"));
   let html = marked.parse(source, { gfm: true, async: false }) as string;
   html = escapeUnknownTags(html);
   const h1 = /<h1>([\s\S]*?)<\/h1>\s*/.exec(html);

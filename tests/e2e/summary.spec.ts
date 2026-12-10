@@ -241,7 +241,7 @@ test.describe("/view: the care-team copy", () => {
     await expect(chips.nth(1)).toHaveText("Reviewed by patient");
     await expect(chips.nth(2)).toHaveText("Read-only");
     await expect(chips.nth(3)).toHaveText("Synthetic demo data");
-    await expect(page.getByText("Prototype links don’t expire. Pilot links will expire and can be revoked.")).toBeVisible();
+    await expect(page.getByText("Links don’t expire yet and can’t be revoked. A family’s own summary link opens only with its access code.")).toBeVisible();
 
     await page.getByRole("button", { name: "Copy as chart text" }).click();
     const text = await page.evaluate(() => navigator.clipboard.readText());
@@ -297,7 +297,7 @@ test.describe("/practice: the practice-side demo (A1)", () => {
 
     await expect(page.getByRole("heading", { name: /For clinician review/ })).toBeVisible();
     await expect(page.getByRole("article", { name: "Pre-visit family history summary" })).toBeVisible();
-    await expect(page.getByText("In a pilot, this arrives through the practice link or the check-in QR, not from the patient’s browser.")).toBeVisible();
+    await expect(page.getByText("In real use, this arrives through the patient’s practice link or check-in QR (with its access code), not from the patient’s browser.")).toBeVisible();
   });
 
   test("the patient's review shows up as 'Summary reviewed'", async ({ page }) => {

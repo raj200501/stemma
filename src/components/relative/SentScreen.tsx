@@ -81,7 +81,7 @@ export function SentScreen({ asker, me, link, sameBrowser, treeHref, clinician =
             ))}
           </ol>
         </section>
-        <p className="text-small text-fg-3">Stemma, the family health tree · a student prototype by Team 709</p>
+        <p className="text-small text-fg-3">Stemma, the family health tree · open source</p>
       </div>
       <StepActions>
         {sameBrowser ? (

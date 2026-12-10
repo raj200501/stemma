@@ -80,14 +80,13 @@ test.describe("tree", () => {
     await expect(page.getByRole("link", { name: "Pre-visit summary" }).last()).toHaveAttribute("href", "/summary");
   });
 
-  test("overview: start-my-own-tree form, reset and delete", async ({ page }) => {
-    await page.getByRole("button", { name: "Start my own tree" }).click();
-    await expect(page.getByRole("textbox", { name: "Your first name" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Start", exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Cancel" }).click();
-    await expect(page.getByRole("textbox", { name: "Your first name" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /^(Reset demo family|Load the demo family)$/ })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Delete everything stored here" })).toBeVisible();
+  test("overview: the demo says it isn't encrypted, resets, and leads to your own encrypted tree", async ({ page }) => {
+    const data = page.getByRole("region", { name: "Demo data" });
+    await expect(data).toContainText("made-up demo family. Nothing here is real, and it isn’t encrypted.");
+    await expect(data.getByRole("button", { name: "Reset demo family" })).toBeVisible();
+    await data.getByRole("button", { name: "Start my own encrypted tree" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your family’s health history, kept on this device");
+    await expect(page.getByRole("button", { name: "Create my tree" })).toBeVisible();
   });
 
   test("person panel: open Mom, focus the heading, actions, close returns focus to the node", async ({ page }) => {

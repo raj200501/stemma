@@ -9,7 +9,8 @@ import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { packFor } from "@/lib/packs";
 import { shareableTree } from "@/lib/redact";
 import { counts, viewTree } from "@/lib/status";
-import { useTree } from "@/lib/store";
+import { demoTree } from "@/lib/demo";
+import { useTree, useVaultState } from "@/lib/store";
 import { HONESTY } from "@/content/site";
 import { Lockup } from "../brand/Lockup";
 import SummaryDocument from "../SummaryDocument";
@@ -25,7 +26,7 @@ import { useClinicianReview } from "./useClinicianReview";
 type Intake = { kind: "reviewed" | "progress" | "sent"; text: string };
 type Visit = { id: string; name: string; date: string | null; reason: string; intake: Intake; live: boolean };
 
-const PILOT_NOTE = "In a pilot, this arrives through the practice link or the check-in QR, not from the patient’s browser.";
+const PILOT_NOTE = "In real use, this arrives through the patient’s practice link or check-in QR (with its access code), not from the patient’s browser.";
 
 /** Three made-up weekdays in the same week as the demo visit (Mon–Fri, never the demo patient's day). A visit with no
  *  date yet (a new tree starts with `date: ""`) uses the demo's week instead of an invalid date. */
@@ -52,7 +53,11 @@ function useQueryFlag(name: string, value: string) {
 }
 
 export function PracticeView() {
-  const tree = useTree();
+  const live = useTree();
+  const mode = useVaultState();
+  // The practice demo shows the open tree (the demo, or your own, unlocked); otherwise the made-up demo family.
+  const [demo] = useState(demoTree);
+  const tree = mode === "demo" || mode === "unlocked" ? live : demo;
   const care = useMemo(() => shareableTree(tree), [tree]);
   const c = counts(viewTree(tree));
   const fromUrl = useQueryFlag("patient", "self");

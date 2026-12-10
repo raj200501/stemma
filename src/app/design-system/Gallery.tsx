@@ -6,7 +6,6 @@ import { Lockup } from "@/components/brand/Lockup";
 import { LogoMark } from "@/components/brand/LogoMark";
 import { Descriptor, Wordmark } from "@/components/brand/Wordmark";
 import { HonestyPill } from "@/components/site/HonestyPill";
-import { PilotCard } from "@/components/site/PilotCard";
 import { ProofList } from "@/components/site/ProofList";
 import { SmsBubble } from "@/components/site/SmsBubble";
 import { StatGrid } from "@/components/site/StatGrid";
@@ -618,7 +617,7 @@ export function Gallery({ tone }: { tone: Tone }) {
             </div>
           </Group>
 
-          <Group title="Marketing blocks · PilotCard · SmsBubble · ProofList">
+          <Group title="Marketing blocks · SmsBubble · ProofList">
             <div className="grid gap-10 lg:grid-cols-2">
               <div className="flex flex-col gap-6">
                 <ProofList />
@@ -628,10 +627,6 @@ export function Gallery({ tone }: { tone: Tone }) {
                     Hi, it’s Alex. I’m putting together our family health history and would love your help. Here’s a private link; you can answer, skip, or say no.
                   </SmsBubble>
                 </div>
-              </div>
-              <div className="flex flex-col gap-6">
-                <PilotCard />
-                <PilotCard compact ctas={false} />
               </div>
             </div>
           </Group>

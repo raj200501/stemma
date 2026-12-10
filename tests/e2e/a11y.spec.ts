@@ -33,8 +33,8 @@ for (const [label, device] of [
       await expectNoSeriousA11y(page, { include: ['header[data-shell="practice"]'] });
     });
 
-    test("P1 placeholder pages (/for-practices, /privacy, /pilot) pass axe", async ({ page }) => {
-      for (const route of ["/for-practices", "/privacy", "/pilot"]) {
+    test("the /privacy page passes axe", async ({ page }) => {
+      for (const route of ["/privacy"]) {
         await gotoApp(page, route);
         await scrollThrough(page);
         await expectNoSeriousA11y(page);

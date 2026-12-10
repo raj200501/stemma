@@ -9,7 +9,7 @@ import { AskerMark } from "./AskerMark";
  * header, then one task per screen in <main>. Phones get the full screen; from 640 px the same 440 px column sits in an
  * overlay card on the aurora, so it still reads as a phone. `overflow-clip` (not hidden) keeps sticky action bars working.
  */
-export function Frame({ asker, progress, children }: { asker?: string; progress?: ReactNode; children?: ReactNode }) {
+export function Frame({ asker, progress, encrypted, children }: { asker?: string; progress?: ReactNode; encrypted?: boolean; children?: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col bg-surface sm:aurora sm:px-6 sm:py-10 lg:py-14">
       <Card
@@ -17,7 +17,7 @@ export function Frame({ asker, progress, children }: { asker?: string; progress?
         className="mx-auto flex w-full flex-1 flex-col overflow-clip sm:max-w-[440px] sm:flex-none sm:rounded-xl sm:min-h-[min(844px,calc(100dvh-5rem))] max-sm:rounded-none max-sm:border-0 max-sm:shadow-none"
       >
         <header data-shell="relative" className="bg-surface">
-          <HonestyRibbon />
+          <HonestyRibbon variant={encrypted ? "relative" : "demo"} />
           <div className="flex h-14 items-center justify-between gap-3 border-b border-line px-4 sm:px-6">
             <Lockup href="/" size={24} surface="white" />
             {asker ? (
@@ -35,7 +35,7 @@ export function Frame({ asker, progress, children }: { asker?: string; progress?
           {children}
         </main>
       </Card>
-      <p className="mt-6 hidden text-center text-caption text-fg-3 sm:block">Stemma, the family health tree · a student prototype by Team 709 · No account. No app.</p>
+      <p className="mt-6 hidden text-center text-caption text-fg-3 sm:block">Stemma, the family health tree · open source · No account. No app.</p>
     </div>
   );
 }

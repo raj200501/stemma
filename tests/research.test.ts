@@ -1,5 +1,5 @@
 // P4 unit tests (DESIGN §10.5, §13.4 acceptance 4–5): the /research HTML transforms (heading slugs, source anchors,
-// citation links, never inside <a>/<code>/<pre>) on fixtures and on the real docs/research.md, plus the /pilot ROI math.
+// citation links, never inside <a>/<code>/<pre>) on fixtures and on the real docs/research.md.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -18,8 +18,7 @@ import {
   sourceIds,
   wrapTables,
 } from "../src/components/content/researchHtml";
-import { clampInput, formatUsd, staffTimeValuePerMonth } from "../src/components/content/roi";
-import { FDA_LINE, PILOT, PROOF_POINTS, STATS } from "../src/content/site";
+import { FDA_LINE, PROOF_POINTS, STATS } from "../src/content/site";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const MD = readFileSync(path.join(ROOT, "docs/research.md"), "utf8");
@@ -181,27 +180,5 @@ describe("docs/research.md, rendered", () => {
     assert.equal(doc.sources, 124);
     assert.ok(doc.words > 5000, `${doc.words} words`);
     assert.equal(doc.minutes, Math.ceil(doc.words / 230));
-  });
-});
-
-describe("ROI calculator math (/pilot)", () => {
-  test("minutes × patients × cost ÷ 60 with the labeled assumptions", () => {
-    const { minutesSaved, staffCostPerHour } = PILOT.roiAssumptions;
-    assert.equal(staffTimeValuePerMonth({ patients: 40, minutes: minutesSaved, costPerHour: staffCostPerHour }), 200);
-    assert.equal(staffTimeValuePerMonth({ patients: 120, minutes: 7, costPerHour: 34 }), 476);
-    assert.equal(staffTimeValuePerMonth({ patients: 0, minutes: 10, costPerHour: 30 }), 0);
-  });
-  test("bad input counts as 0 and huge input is capped", () => {
-    assert.equal(clampInput("", "patients"), 0);
-    assert.equal(clampInput("-5", "minutes"), 0);
-    assert.equal(clampInput("abc", "costPerHour"), 0);
-    assert.equal(clampInput("$1,200", "patients"), 1200);
-    assert.equal(clampInput(99999, "patients"), 2000);
-    assert.equal(staffTimeValuePerMonth({ patients: Number.NaN, minutes: 10, costPerHour: 30 }), 0);
-  });
-  test("formats whole dollars with separators", () => {
-    assert.equal(formatUsd(200), "$200");
-    assert.equal(formatUsd(1249.6), "$1,250");
-    assert.equal(formatUsd(0), "$0");
   });
 });

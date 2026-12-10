@@ -13,8 +13,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     // Node scripts for the demo GIF and slide renders (CommonJS, not app code).
-    "demo/**",
-    "slides/**",
+    // Class material from the TECH 5900 prototype, kept for reference (not app code).
+    "docs/archive/**",
     // Playwright output.
     "test-results/**",
     "playwright-report/**",

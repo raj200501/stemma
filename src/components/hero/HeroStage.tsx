@@ -17,7 +17,7 @@ import { PedigreeGlyph } from "@/components/ui/PedigreeGlyph";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { STATUS_ICON, STATUS_LABEL } from "@/components/ui/status";
 import { useMediaQuery } from "@/components/ui/useMediaQuery";
-import { PATIENT_QUESTIONS } from "@/content/site";
+import { HONESTY, PATIENT_QUESTIONS } from "@/content/site";
 import { CHAPTER_COLUMN, CHAPTER_STARTS, clearingBootScript, PINNED_QUERY, type ClearingFrame, type Plate } from "./clearing-constants";
 import type { FamilyConstellation, Tier } from "./FamilyConstellation";
 import HeroPoster from "./HeroPoster";
@@ -617,7 +617,7 @@ export function HeroStage({ model, children }: HeroStageProps) {
               <div className={styles.controls}>
                 <span className={styles.badge}>
                   <span aria-hidden className={styles.badgeDot} />
-                  Synthetic demo family
+                  {HONESTY.windowBadge}
                 </span>
                 <span className={styles.ctlGroup}>
                   {live ? (
