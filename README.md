@@ -1,6 +1,27 @@
-# Stemma, the family health tree
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/stemma-lockup-night-1200.png">
+    <img src="public/brand/stemma-lockup-1200.png" alt="Stemma, the family health tree" width="440">
+  </picture>
+</h1>
 
-**Turn "it runs in the family" into who, what, and at what age, before any doctor's visit.**
+<p align="center">
+  <strong>Turn "it runs in the family" into who, what, and at what age, before any doctor's visit.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/raj200501/stemma/actions/workflows/ci.yml"><img src="https://github.com/raj200501/stemma/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/raj200501/stemma/releases/latest"><img src="https://img.shields.io/github/v/release/raj200501/stemma?color=0E6B57" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0E6B57" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/data-encrypted%20in%20your%20browser-0E6B57" alt="Data encrypted in your browser">
+</p>
+
+<p align="center">
+  <a href="https://stemmahealth.vercel.app"><strong>Live demo</strong></a> ·
+  <a href="#run-it-yourself">Run it yourself</a> ·
+  <a href="SECURITY.md">Security</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
 Stemma is a free, open-source app for keeping your family's health history. You build a three-generation family tree, relatives answer for themselves from a text link, every answer keeps who said it and how sure they are, and you walk into your appointment with a one-page summary your doctor can use.
 
@@ -39,7 +60,7 @@ You need [Node.js](https://nodejs.org) 20.9 or newer (or Docker).
 ### On your computer
 
 ```bash
-git clone https://github.com/raj200501/crit.git stemma
+git clone https://github.com/raj200501/stemma.git
 cd stemma
 npm ci
 npm run build
@@ -79,7 +100,7 @@ stemma.example.com {
 }
 ```
 
-Each [release](https://github.com/raj200501/crit/releases) also has a ready-made `stemma-static.zip` of `out/`.
+Each [release](https://github.com/raj200501/stemma/releases) also has a ready-made `stemma-static.zip` of `out/`.
 
 **HTTPS matters.** Browsers allow the encryption APIs only on HTTPS (or `localhost`), and whoever hosts the files controls the code your browser runs. Host it yourself, or use a host you trust.
 

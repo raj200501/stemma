@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/raj200501/crit.git"
+    "url": "https://github.com/raj200501/stemma.git"
   },
   "engines": {
     "node": ">=20.9"

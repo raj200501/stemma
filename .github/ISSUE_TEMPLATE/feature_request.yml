@@ -1,0 +1,25 @@
+name: Feature request
+description: Suggest something that would make Stemma more useful for families or care teams.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Stemma organizes what a family reports, with sources. It won't add risk scores, diagnoses or advice for patients, and it keeps every family's data in their own browser. Ideas that fit those limits are very welcome.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Who runs into it (a patient, a relative, a care team), and when?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Anything you've tried or considered instead?

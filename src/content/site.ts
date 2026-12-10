@@ -6,7 +6,7 @@ export const SITE = {
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   demoHref: "/tree?demo=1",
   startHref: "/tree?start=1",
-  repo: "https://github.com/raj200501/crit",
+  repo: "https://github.com/raj200501/stemma",
 } as const;
 
 /** The one Asclepius line (BRAND.md). It appears once on the site, in the footer brand block, and nowhere louder. */
