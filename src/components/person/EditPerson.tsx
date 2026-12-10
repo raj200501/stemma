@@ -13,7 +13,8 @@ import { toast } from "@/components/ui/Toast";
 
 /**
  * Name, relationship (only among a brother or sister and an aunt or uncle on either side), sex and "has passed away" with
- * age, cause and "sudden or unexpected", plus a danger zone for Remove from tree, which can be undone (DESIGN §12.3).
+ * age, cause and "sudden or unexpected", "history unavailable" (adopted, donor-conceived or parent unknown), plus a
+ * danger zone for Remove from tree, which can be undone (DESIGN §12.3).
  */
 export function EditPerson({
   view,
@@ -40,6 +41,8 @@ export function EditPerson({
   const [ageAtDeath, setAgeAtDeath] = useState(p.ageAtDeath != null ? String(p.ageAtDeath) : "");
   const [cause, setCause] = useState(p.causeOfDeath ?? "");
   const [sudden, setSudden] = useState(!!p.suddenDeath);
+  const [unavailable, setUnavailable] = useState(!!p.biologicalHistoryUnavailable);
+  const isSelf = p.relation === "self";
   // you, your parents and your grandparents are fixed slots: a missing ancestor stays a visible gap
   const removable = !FIXED_RELATIONS.includes(p.relation);
   const ageRef = useRef<HTMLInputElement>(null);
@@ -65,6 +68,7 @@ export function EditPerson({
           ageAtDeath: deceased && Number.isFinite(age) && age >= 0 && age < 130 ? age : undefined,
           causeOfDeath: deceased ? cause.trim() || undefined : undefined,
           suddenDeath: deceased && sudden ? true : undefined,
+          biologicalHistoryUnavailable: !isSelf && unavailable ? true : undefined,
         });
         onDone();
       }}
@@ -119,6 +123,16 @@ export function EditPerson({
           </div>
         ) : null}
       </div>
+      {!isSelf ? (
+        <div className="rounded-md border border-line bg-paper p-4">
+          <Switch
+            checked={unavailable}
+            onChange={setUnavailable}
+            label="Their health history can’t be known"
+            description="You were adopted or donor-conceived, or don’t know this biological relative. The summary says “History unavailable” instead of leaving a gap."
+          />
+        </div>
+      ) : null}
       <div className="flex items-center justify-end gap-2">
         <Button variant="ghost" onClick={onDone}>
           Cancel

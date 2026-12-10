@@ -8,7 +8,7 @@ import { toFhirBundle } from "../src/lib/fhir";
 import { shareableTree } from "../src/lib/redact";
 import { cleanTree } from "../src/lib/sanitize";
 import { askAbout } from "../src/lib/share";
-import { familyRows } from "../src/components/summary/model";
+import { familyRows, nodeStatus } from "../src/components/summary/model";
 import { addTarget } from "../src/components/tree/GhostNodes";
 import { viewPerson, viewTree } from "../src/lib/status";
 import type { FamilyTree, Person, Report } from "../src/lib/types";
@@ -216,6 +216,64 @@ test("sudden death is sanitized, kept on the care-team copy, and shown in the fa
   const noCause = { ...shared, people: shared.people.map((p) => (p.id === "dad" ? { ...p, causeOfDeath: undefined } : p)) };
   const fmh2 = toFhirBundle(noCause).entry.find((e) => (e.resource as { id: string }).id === "fmh-dad")!.resource as { note?: { text: string }[] };
   assert.equal(fmh2.note?.[0].text, "Death reported as sudden or unexpected");
+});
+
+test("a relative whose biological history can't be known reads 'History unavailable', never a blank or 'Not asked yet'", () => {
+  const t = blankTree("Alex");
+  t.people = t.people.map((p) => (p.id === "dad" || p.id === "pgf" ? { ...p, biologicalHistoryUnavailable: true } : p));
+
+  // status: still unknown (nothing is known), but it says why instead of waiting on an answer that can't come
+  const dad = view(t, "dad");
+  assert.equal(dad.status, "unknown");
+  assert.equal(dad.headline, "History unavailable");
+  assert.equal(dad.reason, "Adopted, donor-conceived or parent unknown");
+  assert.equal(nodeStatus(dad), "unknown", "drawn as unknown, not as 'Not asked yet'");
+  assert.equal(nodeStatus(view(t, "mom")), "pending", "an unflagged relative nobody has asked is unchanged");
+  assert.equal(view(t, "mom").headline, "Not asked yet");
+
+  // anything someone does report still counts (a donor profile, a relative found later)
+  const found = {
+    ...t,
+    reports: [rep("dad", { condition: "Heart attack or coronary artery disease", ageAtOnset: 50, reportedBy: "Alex", source: "patient" })],
+  };
+  assert.equal(view(found, "dad").status, "known");
+
+  // the care team's list says "history unavailable", not "unknown"
+  const clarify = reviewItems(t, viewTree(t)).filter((f) => f.tier === "clarify");
+  assert.deepEqual(
+    clarify.filter((f) => f.personId === "dad").map((f) => [f.title, f.detail]),
+    [["Father: history unavailable", "Adopted, donor-conceived or parent unknown."]],
+  );
+  assert.ok(clarify.some((f) => f.title === "Mother: unknown"));
+
+  // sanitized: only a real true, never on "you"; trees without it keep their exact shape
+  const forged = cleanTree({
+    ...JSON.parse(JSON.stringify(t)),
+    people: t.people.map((p) =>
+      p.id === "mom" ? { ...p, biologicalHistoryUnavailable: "yes" } : p.id === "self" ? { ...p, biologicalHistoryUnavailable: true } : p,
+    ),
+  })!;
+  assert.equal(forged.people.find((p) => p.id === "dad")!.biologicalHistoryUnavailable, true);
+  assert.ok(!("biologicalHistoryUnavailable" in forged.people.find((p) => p.id === "mom")!));
+  assert.ok(!("biologicalHistoryUnavailable" in forged.people.find((p) => p.id === "self")!));
+
+  // the practice link carries it (so the care team sees the same line), and only for the flagged people
+  const shared = shareableTree(forged);
+  assert.equal(shared.people.find((p) => p.id === "dad")!.biologicalHistoryUnavailable, true);
+  assert.ok(!("biologicalHistoryUnavailable" in shared.people.find((p) => p.id === "mom")!));
+  const demoShared = shareableTree(cleanTree(JSON.parse(JSON.stringify(demoTree())))!);
+  assert.ok(demoShared.people.every((p) => !("biologicalHistoryUnavailable" in p)), "existing links keep their bytes");
+
+  const row = familyRows(shared, viewTree(shared)).find((r) => r.personId === "dad")!;
+  assert.equal(row.comments, "History unavailable. Adopted, donor-conceived or parent unknown");
+
+  // FHIR: dataAbsentReason subject-unknown plus a note; an unflagged unknown keeps unable-to-obtain
+  type Fmh = { dataAbsentReason?: { coding: { code: string }[] }; note?: { text: string }[] };
+  const fmh = (id: string) => toFhirBundle(shared).entry.find((e) => (e.resource as { id: string }).id === `fmh-${id}`)!.resource as Fmh;
+  assert.equal(fmh("dad").dataAbsentReason?.coding[0].code, "subject-unknown");
+  assert.deepEqual(fmh("dad").note, [{ text: "Biological family history unavailable (adopted, donor-conceived or parent unknown)." }]);
+  assert.equal(fmh("mom").dataAbsentReason?.coding[0].code, "unable-to-obtain");
+  assert.equal(fmh("mom").note, undefined);
 });
 
 test("'Add a relative to {person}' adds a sibling of that person, using only relations the tree has", () => {

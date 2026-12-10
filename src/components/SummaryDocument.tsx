@@ -385,6 +385,7 @@ function toConfirm(v: PersonView): ReactNode {
     );
     return `Reports disagree. ${said.join("; ")}. Both are kept until someone can say which.`;
   }
+  if (v.person.biologicalHistoryUnavailable && v.status === "unknown") return "History unavailable: adopted, donor-conceived or a biological parent unknown.";
   const dk = v.reports.filter((r) => r.kind === "dont-know");
   if (!dk.length) return "Not asked yet.";
   const notes = dk.filter((r) => r.note);
