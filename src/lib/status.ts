@@ -29,6 +29,10 @@ function byTime(a: Report, b: Report) {
 
 const FIRSTHAND = new Set(["self", "record"]);
 
+/** The headline and reason for a relative whose biological history can't be known (Person.biologicalHistoryUnavailable). */
+export const HISTORY_UNAVAILABLE = "History unavailable";
+export const UNAVAILABLE_REASON = "Adopted, donor-conceived or parent unknown";
+
 /** Derive what the tree should say about one person from everything reported about them. */
 export function viewPerson(tree: FamilyTree, person: Person): PersonView {
   const pack = packFor(tree);
@@ -64,6 +68,8 @@ export function viewPerson(tree: FamilyTree, person: Person): PersonView {
   const withAll = { ...base, cardiac, finding, conditions, verified: records.length > 0 };
 
   if (conditions.length === 0 && noHistory.length === 0) {
+    // Adopted, donor-conceived or parent unknown: say so, instead of "Not asked yet" forever.
+    if (person.biologicalHistoryUnavailable) return { ...base, status: "unknown", headline: HISTORY_UNAVAILABLE, reason: UNAVAILABLE_REASON };
     const askedAround = reports.some((r) => r.kind === "dont-know");
     return { ...base, status: "unknown", headline: askedAround ? "No one knows yet" : "Not asked yet" };
   }

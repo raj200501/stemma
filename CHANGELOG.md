@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **"History unavailable" for a relative who can't be known.** A switch in *Edit details* marks a biological relative whose health history can't be known (you were adopted or donor-conceived, or don't know who they are). The tree and the summary say "History unavailable" instead of "Not asked yet", the care team's list reads "history unavailable" instead of "unknown", and the FHIR export uses `dataAbsentReason` `subject-unknown` with a note. This was planned in the research (§3.3: "an explicit 'biological history unavailable' line, never a blank") and the MVP spec. Anything someone does report later still counts as usual.
+
 ## 1.0.0 (2026-12-10)
 
 The first open-source release: Stemma becomes software any family can run themselves, with their data encrypted on their own device.
