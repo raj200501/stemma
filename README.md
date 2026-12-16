@@ -25,7 +25,7 @@
 
 Stemma is a free, open-source app for keeping your family's health history. You build a three-generation family tree, relatives answer for themselves from a text link, every answer keeps who said it and how sure they are, and you walk into your appointment with a one-page summary your doctor can use.
 
-It's **local-first and encrypted**: your tree lives only in your browser, locked with a passphrase only you know. There's no account, no database, and no server that ever sees a family's data. You can run it on your own computer, a home server, or any static web host.
+It's **local-first and encrypted**: your tree lives only in your browser, locked with a passphrase only you know. There's no account, no database, and no server that ever sees a family's data. You can run it on your own computer, a home server, or any static web host. 
 
 > Stemma organizes what your family tells you. It is not a medical device, it doesn't diagnose anything, and it doesn't score risk.
 
