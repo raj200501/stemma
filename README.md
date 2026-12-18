@@ -157,7 +157,7 @@ Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Please report
 
 ## Where it came from
 
-Stemma started as a student project in the TECH 5900 Product Studio course (fall 2026, New York City), by Raj Kashikar, Viha Srinivas and Unser Jaffry. The name: a *stemma* is the ancient family-tree diagram, and the mark is a pedigree couple whose line of descent becomes the Rod of Asclepius. The interviews, pitch decks and course material are kept in [`docs/archive/`](docs/archive/README.md).
+Stemma started as a student project in the TECH 5900 Product Studio course (fall 2026, New York City), by Raj Kashikar, Viha Srinivas and Unser Jaffry. The name: a *stemma* is the ancient family-tree diagram, and the mark is a pedigree couple whose line of descent becomes the Rod of Asclepius. The story of the course, the idea and the team is in [`docs/product-studio.md`](docs/product-studio.md), and the interviews, pitch decks and course material are kept in [`docs/archive/`](docs/archive/README.md).
 
 ## License
 
