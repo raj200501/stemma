@@ -13,7 +13,7 @@ export type Audience = "patient" | "clinician";
 export type NodeStatus = UiStatus | "self";
 
 export function notAsked(v: PersonView) {
-  return v.status === "unknown" && !v.reports.some((r) => r.kind === "dont-know");
+  return v.status === "unknown" && !v.person.biologicalHistoryUnavailable && !v.reports.some((r) => r.kind === "dont-know");
 }
 
 export function nodeStatus(v: PersonView): NodeStatus {
@@ -223,7 +223,7 @@ export function familyRows(tree: FamilyTree, views: PersonView[]): FamilyRow[] {
         problem: "Unknown",
         age: "—",
         source: dk.length ? [...new Set(dk.map((r) => sourceText(r, tree.patientName)))].join(", ") : "—",
-        comments: [v.headline, ...notes].join(". "),
+        comments: [v.headline, v.person.biologicalHistoryUnavailable ? v.reason : undefined, ...notes].filter(Boolean).join(". "),
         reports: dk,
       });
     } else {

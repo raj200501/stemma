@@ -54,6 +54,10 @@ export function toFhirBundle(tree: FamilyTree) {
         resource.dataAbsentReason = {
           coding: [{ system: "http://terminology.hl7.org/CodeSystem/history-absent-reason", code: "withheld", display: "Information Withheld" }],
         };
+      } else if (v.status === "unknown" && p.biologicalHistoryUnavailable) {
+        resource.dataAbsentReason = {
+          coding: [{ system: "http://terminology.hl7.org/CodeSystem/history-absent-reason", code: "subject-unknown", display: "Subject Unknown" }],
+        };
       } else if (v.status === "unknown") {
         // An invite still waiting for an answer is "deferred"; otherwise nobody could say.
         const pending = tree.invites.some((i) => i.personId === p.id && !i.answeredAt);
@@ -87,6 +91,7 @@ export function toFhirBundle(tree: FamilyTree) {
         }));
       }
       const notes: { text: string }[] = [];
+      if (p.biologicalHistoryUnavailable) notes.push({ text: "Biological family history unavailable (adopted, donor-conceived or parent unknown)." });
       if (v.status === "conflicting") notes.push({ text: `Reports disagree (${v.reason}). All reports kept.` });
       (v.status === "declined" ? [] : v.reports)
         .filter((r) => r.kind === "no-history")

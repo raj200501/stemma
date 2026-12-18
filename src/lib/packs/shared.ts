@@ -64,7 +64,9 @@ export function clarifyItems(v: PersonView): Flag[] {
     add(`Reports disagree: ${p.label}`, `${said}.`);
   }
   if ((first || p.relation.endsWith("grandfather") || p.relation.endsWith("grandmother")) && v.status === "unknown") {
-    add(`${p.label}: unknown`, `${v.headline}.`);
+    // Adopted, donor-conceived or parent unknown: not a gap anyone can fill, so the care team reads it as unavailable.
+    if (p.biologicalHistoryUnavailable) add(`${p.label}: history unavailable`, `${v.reason ?? v.headline}.`);
+    else add(`${p.label}: unknown`, `${v.headline}.`);
   }
   if (v.status === "declined") add(`${p.label}: declined to share`, "Only what the patient knows firsthand is shown.");
   if (first && p.deceased && (p.ageAtDeath == null || !p.causeOfDeath)) {

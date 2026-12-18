@@ -80,6 +80,9 @@ export interface Person {
   causeOfDeath?: string;
   /** The death was sudden or unexpected (only with deceased). Feeds the sudden-death rule on the care-team copy. */
   suddenDeath?: boolean;
+  /** This biological relative's health history can't be known: the patient was adopted or donor-conceived, or doesn't
+   *  know who this relative is. An explicit "unavailable", never a blank (research §3.3); FHIR `subject-unknown`. */
+  biologicalHistoryUnavailable?: boolean;
 }
 
 export interface Invite {

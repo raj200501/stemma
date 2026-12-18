@@ -87,6 +87,8 @@ function cleanPerson(v: unknown): Person | null {
     ageAtDeath: typeof v.ageAtDeath === "number" && v.ageAtDeath >= 0 && v.ageAtDeath < 130 ? v.ageAtDeath : undefined,
     causeOfDeath: str(v.causeOfDeath, 120),
     suddenDeath: v.deceased === true && v.suddenDeath === true ? true : undefined,
+    // spread, so trees without it keep exactly the shape they had
+    ...(v.relation !== "self" && v.biologicalHistoryUnavailable === true ? { biologicalHistoryUnavailable: true } : {}),
   };
 }
 

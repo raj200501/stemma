@@ -35,7 +35,8 @@ export function shareableTree(tree: FamilyTree): FamilyTree {
     patientName: tree.patientName,
     visit: tree.visit,
     // Age and cause of death, and whether it was sudden, are what the care team's sudden-death rule and gap lines read.
-    people: tree.people.map(({ id, relation, label, sex, deceased, ageAtDeath, causeOfDeath, suddenDeath }) => ({
+    // "History unavailable" tells the care team a blank is not a gap (spread, so other links keep their bytes).
+    people: tree.people.map(({ id, relation, label, sex, deceased, ageAtDeath, causeOfDeath, suddenDeath, biologicalHistoryUnavailable }) => ({
       id,
       relation,
       label,
@@ -44,6 +45,7 @@ export function shareableTree(tree: FamilyTree): FamilyTree {
       ageAtDeath: deceased ? ageAtDeath : undefined,
       causeOfDeath: deceased ? causeOfDeath : undefined,
       suddenDeath: deceased && suddenDeath ? true : undefined,
+      ...(biologicalHistoryUnavailable ? { biologicalHistoryUnavailable: true } : {}),
     })),
     reports,
     invites: [],

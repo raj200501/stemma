@@ -11,7 +11,7 @@ export type Highlight = "known" | "conflicting" | "unknown" | "declined" | "pend
 
 /** Nobody has said anything yet (no "don't know" either). */
 export function notAsked(v: PersonView) {
-  return v.status === "unknown" && !v.reports.some((r) => r.kind === "dont-know");
+  return v.status === "unknown" && !v.person.biologicalHistoryUnavailable && !v.reports.some((r) => r.kind === "dont-know");
 }
 
 export function nodeStatus(v: PersonView, pending?: boolean): NodeStatus {
